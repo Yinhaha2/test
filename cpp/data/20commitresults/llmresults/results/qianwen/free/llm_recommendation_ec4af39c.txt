@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx-socket",
+      "reason": "该变更涉及在存储函数中使用用户变量（非const）时功能索引的识别问题。此测试用例使用预处理语句（ps）和参数化查询，最可能触发与const_for_execution相关的执行计划选择逻辑，从而影响功能索引的使用效率。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize100-trx",
+      "reason": "该测试用例结合了预处理语句和事务模式，且使用zipfian分布模拟真实负载，其查询条件中的参数化输入可能依赖于const_for_execution判断。变更修复了此类场景下功能索引被忽略的问题，因此性能可能受到影响。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "读写混合负载中使用预处理语句，且涉及选择率较低的查询（p_sel1），这类查询高度依赖索引优化。由于代码变更修正了功能索引替换逻辑，可能导致执行计划变化，进而影响性能表现。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布加预处理语句的只读场景常用于测试索引有效性。该变更直接影响表达式索引的识别，而此测试用例很可能包含复杂谓词或连接操作，对生成列和功能索引的优化敏感，因此受影响风险较高。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "均匀分布下的读写负载配合预处理语句，是典型的参数化SQL执行场景。由于变更修改了Item::const_for_execution的调用逻辑，影响查询优化器对参数可变性的判断，可能导致索引选择策略改变，从而引发性能波动。"
+    }
+  ]
+}

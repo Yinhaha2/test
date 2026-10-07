@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx",
+      "reason": "该变更涉及查询优化器中范围扫描和索引访问路径的类型映射逻辑，特别是AccessPath与旧QS_TYPE_*枚举之间的转换。此测试用例使用ps（prepared statement）和zipfian分布进行读操作，很可能触发复杂的范围扫描和索引选择逻辑，因此最可能受到AccessPath类型处理变更的影响。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例涉及排序范围查询（ord_ranges1），直接依赖于优化器对范围扫描类型的判断和处理。由于代码变更修改了explain_extra_common等函数中对range scan type的处理方式，可能影响此类涉及排序和范围扫描的查询执行计划展示或实际路径选择。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "虽然主要为更新操作，但使用了prepared statement和低选择率谓词（p_sel1），会频繁使用索引范围扫描。变更影响了range scan type的传递和解释逻辑，可能间接影响这类高并发点查场景下的执行计划生成或性能分析输出。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "涉及聚合操作（sum_ranges1）和范围扫描，在生成执行计划时需要准确识别访问路径类型以正确输出EXPLAIN信息。变更移除了旧的QS_TYPE_*枚举并统一使用AccessPath::Type，可能影响此类聚合查询的访问路径解释准确性。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "s_ranges1表示短范围扫描，这类查询高度依赖优化器对range scan path的识别和处理。由于变更集中在opt_explain.cc中explain_extra_common函数对range_scan_type的处理，此类测试最可能暴露因类型映射改变导致的性能退化或错误执行计划输出。"
+    }
+  ]
+}

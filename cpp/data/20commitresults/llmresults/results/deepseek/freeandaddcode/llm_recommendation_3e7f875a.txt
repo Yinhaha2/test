@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "该测试用例涉及性能模式（performance_schema）和慢查询日志，直接受LOCK_TIME计算变更影响。代码变更修复了performance_schema中LOCK_TIME的低估问题，并统一了慢查询日志和performance_schema的LOCK_TIME报告，可能影响锁等待时间的测量和性能统计。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx",
+      "reason": "此用例包含事务（trx）和性能模式（ps），变更涉及THD::m_lock_usec的累积锁等待时间计算，可能影响事务中的锁竞争场景性能，导致LOCK_TIME报告更准确，但可能增加性能开销。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "测试用例使用性能模式和事务，变更优化了锁时间计算，包括所有SQL表和数据锁的等待时间，可能影响只读事务中的锁行为，导致性能统计变化。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-upd_noidx1-notrx-socket",
+      "reason": "涉及更新操作和锁机制，变更改进了mysql_lock_tables函数中的锁时间处理，可能影响无索引更新场景的锁等待性能，增加LOCK_TIME的准确性。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "使用性能模式和范围查询，变更影响慢查询日志和performance_schema的LOCK_TIME一致性，可能在高并发读取场景中暴露更多锁等待时间，导致性能退化风险。"
+    }
+  ]
+}

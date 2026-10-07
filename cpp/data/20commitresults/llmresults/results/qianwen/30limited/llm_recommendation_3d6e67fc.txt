@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例涉及索引合并（index merge）和范围扫描，而代码变更将TRP_INDEX_MERGE转换为原生AccessPath，直接影响其执行计划生成与性能表现。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "使用pareto分布并进行范围查询，可能触发index merge优化，变更后AccessPath结构影响执行路径选择和成本估算。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布下的范围扫描结合ps预编译语句，容易产生多索引合并访问路径，受AccessPath重构影响显著。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "Zipfian分布下对非主键列的范围查询易触发index_merge，且变更中EXPLAIN输出结构调整会影响分析结果。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "Pareto分布+目标范围查询，常导致多个二级索引扫描合并，是TRP_INDEX_MERGE的主要应用场景之一。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀数据分布下跨多个索引的范围扫描合并操作会直接受到AccessPath模型变更的影响。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "聚合类范围查询可能使用index merge来加速索引扫描，新的AccessPath结构改变迭代器可见性。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "Pareto分布下sum聚合配合范围条件，可能依赖index_merge实现高效扫描，受本次重构影响较大。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布下的sum范围查询同样可能采用index_merge策略，AccessPath变更影响执行计划构建。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "排序相关的范围查询在Zipfian分布下更可能触发index_merge，新AccessPath使子迭代器可被独立计时。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "Pareto分布+排序范围查询，属于复杂查询场景，index_merge优化器路径变化对其性能有潜在影响。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布下带排序的范围扫描也可能启用index_merge，AccessPath重构影响执行树结构。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx-socket",
+      "reason": "大结果集范围扫描配合事务环境，可能利用index_merge提升效率，变更后执行路径可视化增强。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize1000-trx-socket",
+      "reason": "Pareto分布下大结果集查询常需多索引合并访问，AccessPath改造影响执行计划生成逻辑。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx-socket",
+      "reason": "均匀分布+大结果集+预编译语句，典型index_merge适用场景，受AccessPath变更直接影响。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize100-notrx-socket",
+      "reason": "中等规模范围扫描仍可能触发index_merge，AccessPath变更影响其子迭代器拆分与计时能力。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize100-notrx-socket",
+      "reason": "Pareto分布下中等范围查询，index_merge仍是可行路径，执行路径重构可能导致性能波动。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize100-notrx-socket",
+      "reason": "均匀分布中等范围扫描，AccessPath模型更新影响优化器对index_merge的成本评估。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "目标范围查询在Zipfian分布下可能激活index_merge，新AccessPath结构改变执行细节。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "Pareto分布+目标范围，index_merge是常见优化手段，AccessPath变更影响实际执行性能。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "均匀分布下dst_ranges查询可能走index_merge，AccessPath重构影响执行计划稳定性。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize100-notrx-socket",
+      "reason": "聚合范围查询在Zipfian分布下可能使用index_merge，AccessPath变更影响子节点时间统计。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize100-notrx-socket",
+      "reason": "Pareto分布下sum范围查询可能依赖index_merge，AccessPath模型更新带来执行路径变化。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize100-notrx-socket",
+      "reason": "均匀分布下sum范围扫描可能启用index_merge，AccessPath变更影响优化器决策过程。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize100-notrx-socket",
+      "reason": "排序范围查询在Zipfian分布下可能使用index_merge，AccessPath重构使其子迭代器可单独计时。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize100-notrx-socket",
+      "reason": "Pareto分布+排序范围，index_merge可能是执行路径之一，AccessPath变更影响性能表现。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize100-notrx-socket",
+      "reason": "均匀分布下排序范围查询可能走index_merge路径，AccessPath模型更新影响执行效率。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize100-trx-socket",
+      "reason": "中等结果集范围扫描在事务环境中可能使用index_merge，AccessPath变更影响执行树结构。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize100-trx-socket",
+      "reason": "Pareto分布下中等结果集查询可能激活index_merge，AccessPath重构影响执行性能。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-trx-socket",
+      "reason": "均匀分布+中等结果集+预编译语句，可能触发index_merge，AccessPath变更影响其执行路径选择。"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-notrx-socket",
+      "reason": "该变更涉及子查询和ORDER BY中表达式解析的清理逻辑，特别是在处理嵌套子查询时对Item_ref的替换与资源释放。此测试用例包含聚合函数(sum_ranges)和prepared statement，可能触发复杂的表达式解析与清理流程，最易暴露clean_up_after_removal上下文缺失问题。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例使用pareto分布、prepared statement及范围查询(s_ranges)，涉及复杂查询计划生成，且可能包含衍生表或子查询排序操作，会调用find_order_in_list()并影响order_list中的Item清理行为，因此受修复逻辑影响较大。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "该用例明确涉及ORDER BY操作（ord_ranges）和prepared statement，直接关联sql_resolver.cc中find_order_in_list函数的执行路径，而该函数是本次修改的核心，故其性能表现可能因上下文传递机制变化而受到影响。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "虽然主要为更新操作，但其使用prepared statement和选择性读取(p_sel)，在执行计划准备阶段仍可能涉及子查询解析与表达式重写，间接触发Item::clean_up_after_removal调用链，存在潜在退化风险。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试包含派生表或子查询结果去重(dst_ranges)与排序，需处理多个查询块间的合并（merge_derived），与commit描述中query block合并场景高度吻合，因此受find_order_in_list和clean_up_after_removal上下文修正的影响较明显。"
+    }
+  ]
+}

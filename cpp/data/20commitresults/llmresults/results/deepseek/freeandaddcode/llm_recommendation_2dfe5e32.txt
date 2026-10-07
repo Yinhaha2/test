@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "变更涉及get_exact_record_count函数，该函数用于精确统计记录数，在聚合查询（如SUM）中频繁调用，可能影响性能。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "变更包括多个迭代器的Init和Read方法（如DynamicRangeIterator、RefIterator），这些方法在范围扫描和索引访问中核心，可能因重构引入性能退化。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "变更覆盖EQRefIterator和RefOrNullIterator等迭代器，这些在索引查找和更新操作中关键，重构可能影响读写混合负载的性能。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "变更涉及排序相关迭代器（如AlternativeIterator），在有序范围查询中频繁使用，重构可能增加开销。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-upd_insdel1-trx-socket",
+      "reason": "变更包括PushedJoinRefIterator和FullTextSearchIterator，这些在复杂查询和全文搜索中重要，重构可能影响事务性能。"
+    }
+  ]
+}

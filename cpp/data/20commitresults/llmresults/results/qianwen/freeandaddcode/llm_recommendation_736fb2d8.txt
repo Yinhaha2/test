@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例涉及范围扫描查询，而代码变更中对IndexRangeScanIterator和相关类进行了重命名和重构，可能影响范围扫描的性能表现。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例同样涉及范围扫描操作，由于代码变更中修改了IndexRangeScanIterator类的实现，可能会影响pareto分布下的范围查询性能。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例使用均匀分布进行范围扫描，由于代码变更涉及IndexRangeScanIterator的核心逻辑，可能会影响uniform分布下的范围查询性能。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize10-notrx-socket",
+      "reason": "该测试用例涉及distinct范围查询，而代码变更中修改了GroupIndexSkipScanIterator（原QUICK_GROUP_MIN_MAX_SELECT），这直接影响分组和聚合查询的性能。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "该测试用例涉及distinct范围查询，由于GroupIndexSkipScanIterator被重构，可能会影响pareto分布在distinct查询场景下的性能表现。"
+    }
+  ]
+}

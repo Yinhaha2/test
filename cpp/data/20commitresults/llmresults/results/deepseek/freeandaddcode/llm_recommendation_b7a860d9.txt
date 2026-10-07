@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例涉及范围扫描和排序操作，代码变更移除了QS_TYPE_*枚举并统一使用AccessPath类型，可能影响范围扫描路径的选择和优化器决策，导致排序和范围扫描性能退化。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "变更影响范围扫描类型处理，该用例使用Pareto分布和范围排序查询，可能因AccessPath类型转换不完善而增加扫描开销，引起性能下降。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "涉及大范围扫描和事务处理，代码变更优化了JOIN和路径规划函数，若新类型处理存在缺陷，可能在高并发事务下放大性能问题。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "读写混合负载且使用Zipfian分布，变更影响explain和优化器模块，可能干扰查询计划生成，导致索引合并或范围扫描效率降低。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "专注于范围扫描和去重操作，代码移除旧枚举可能影响distinct和范围路径的协同优化，增加不必要的计算开销。"
+    }
+  ]
+}

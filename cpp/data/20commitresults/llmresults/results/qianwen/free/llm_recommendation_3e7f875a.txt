@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "该测试用例涉及事务中带锁操作的更新语句，且使用了预编译语句和socket连接。由于本次变更重构了LOCK_TIME的计算方式，改为累计所有表锁和数据字典锁等待时间，并同步更新Performance Schema，因此涉及锁等待的事务型工作负载最可能受到影响，性能指标中的lock_time将更准确并可能变大。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "只读工作负载中包含范围查询，可能触发行锁等待。变更后LOCK_TIME现在能正确统计所有锁等待时间（包括后续加锁），而之前仅记录首次锁等待，因此即使在只读场景下，若存在并发导致的锁竞争，其在Performance Schema中的LOCK_TIME值将显著增加，影响可观测性指标的一致性。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "该测试模拟高并发更新无索引字段，极易产生锁争用。变更引入了THD::m_lock_usec来累积锁等待时间并实时同步至Performance Schema，相比旧逻辑只记录第一次utime_after_lock设置，新实现会报告更高的LOCK_TIME。这对分析锁瓶颈更准确，但也可能导致监控阈值误报或慢查询日志与P_S数据对比行为变化。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only1-trx-socket",
+      "reason": "虽然以插入为主，但事务中仍需获取元数据锁（如打开表、数据字典访问）。此次修复明确将DATA locks纳入LOCK_TIME统计，因此涉及频繁建表/删表或字典操作的插入负载，其LOCK_TIME现在会被更完整地捕获，可能在Performance Schema中表现出比之前更高的锁延迟。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "只读范围扫描结合pareto分布，热点数据易引发共享锁等待。变更后LOCK_TIME不再忽略后续lock table调用（如打开日志表等），因此即使查询本身不修改数据，其执行过程中因系统操作引入的额外锁等待也会被计入，导致Performance Schema中观测到的LOCK_TIME上升，影响对真实应用锁开销的判断。"
+    }
+  ]
+}

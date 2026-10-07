@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-Prepare_10M_8tab-InnoDB",
+      "reason": "代码变更主要修复了预处理语句（prepared statements）在第二次执行时因Item_cache对象生命周期问题导致的崩溃，该测试用例专门针对预处理语句，最可能受到性能影响或退化风险。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-Prepare_10Mx8tab-InnoDB",
+      "reason": "变更涉及预处理语句的优化和ROLLUP解析，该测试用例使用预处理语句，可能因Item_cache管理变化而出现性能波动。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "测试用例包含预处理语句（ps）和事务（trx），变更可能影响预处理语句的执行效率，尤其是在涉及ROLLUP或窗口函数时。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "使用预处理语句（ps）和读写混合负载，变更可能影响比较器函数的缓存行为，导致性能退化。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-p_sel1-notrx",
+      "reason": "涉及预处理语句和GROUP BY操作，变更修复了ROLLUP相关的问题，可能影响查询执行路径和性能。"
+    }
+  ]
+}

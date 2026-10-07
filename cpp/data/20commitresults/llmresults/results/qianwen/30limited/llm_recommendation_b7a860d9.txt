@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "该变更涉及范围扫描和索引访问路径的解释逻辑，此测试用例使用了范围查询（s_ranges1）和预编译语句，可能影响EXPLAIN输出及性能表现。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下执行带范围扫描的只读查询，直接依赖range scan type判断访问路径，代码中移除了QS_TYPE_*枚举，可能影响执行计划选择。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布下的范围扫描查询，使用预编译语句并涉及索引范围访问，其执行计划展示逻辑在opt_explain.cc中被修改，可能受影响。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "目标为去重范围扫描查询，与index merge或rowid union等访问路径相关，而这些类型映射已被重构，可能导致执行计划描述变化。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下执行去重范围扫描，涉及INDEX_MERGE或ROR_INTERSECT等访问路径，这些路径类型映射已变更，可能影响性能或执行计划。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布下的去重范围扫描，依赖AccessPath::ROWID_INTERSECTION等新类型映射，原QS_TYPE_ROR_INTERSECT已被移除，可能产生行为差异。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "聚合类范围查询，常伴随临时表和文件排序，在explain_extra_common中处理extra信息时逻辑已更新，可能影响执行计划显示或优化决策。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下的聚合范围查询，同样依赖explain_extra中的索引使用判断逻辑，如USING_INDEX_FOR_GROUP_BY，该部分代码已被修改。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布下的sum聚合范围扫描，其是否使用索引进行分组取决于AccessPath::GROUP_INDEX_SKIP_SCAN判断，该映射关系已被调整。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "有序范围扫描查询，可能触发filesort或利用索引跳扫（skip scan），而INDEX_SKIP_SCAN和GROUP_MIN_MAX的映射已变更，影响执行路径选择。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下的有序范围扫描，依赖test_if_skip_sort_order等函数判断是否跳过排序，该函数所在文件sql_optimizer.cc被修改，可能影响性能。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布下的有序范围扫描，同样受test_if_skip_sort_order和JOIN::test_skip_sort影响，这两个函数均在变更范围内。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "虽然为读写混合负载，但包含预编译语句和低选择率谓词，可能触发范围扫描，且其执行计划解释逻辑在opt_explain.cc中被修改。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-trx",
+      "reason": "pareto分布下低选择率点查，可能走索引跳扫（INDEX_SKIP_SCAN），而该路径类型从QS_TYPE_SKIP_SCAN改为AccessPath::INDEX_SKIP_SCAN，影响路径选择。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-trx-socket",
+      "reason": "均匀分布下的点查结合预编译语句，若涉及多值IN或OR条件，可能触发index merge，其类型映射已在代码中重构。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx-socket",
+      "reason": "固定结果集大小的范围查询，事务模式运行，其执行计划生成依赖opt_explain.cc中的explain_qep_tab函数，该函数参数已被修改。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize1000-trx",
+      "reason": "pareto分布下限制返回行数的范围查询，涉及best_access_path选择最优访问路径，该函数在sql_planner.cc中被修改，可能影响成本估算。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx-socket",
+      "reason": "均匀分布下的限流范围查询，其访问路径选择由Optimize_table_order::best_access_path决定，该函数被修改，可能改变执行计划。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-upd_noidx1-notrx-socket",
+      "reason": "尽管是更新操作，但无索引更新字段，主要开销在查找阶段，查找路径依赖range scan type判断，该逻辑已被替换。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-upd_noidx1-notrx-socket",
+      "reason": "pareto分布下无索引更新的查询，查找过程可能使用ROR或index merge，这些路径类型的枚举已被移除，改用AccessPath::Type。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-upd_noidx1-notrx-socket",
+      "reason": "均匀分布下的无索引更新查询，其range scan路径识别依赖get_range_scan_type函数，该函数已被删除，影响路径解析。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-ins_only1000-notrx-socket",
+      "reason": "插入密集型负载，但包含预编译语句和大量查询组件，查询部分可能涉及复杂访问路径，其EXPLAIN输出逻辑在变更中被修改。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-ins_only1000-notrx-socket",
+      "reason": "pareto分布下的插入负载，查询部分仍需评估访问路径，尤其当存在二级索引时，其range scan type映射已变更。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only1000-notrx-socket",
+      "reason": "均匀分布下的插入负载，查询路径解析依赖AccessPath类型而非旧的QS_TYPE_*，可能影响执行计划稳定性。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-p_sel10-reconnect-trx-socket",
+      "reason": "中等选择率查询并频繁重连，可能触发不同的访问路径缓存机制，而访问路径类型定义已变更，影响路径复用。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-p_sel10-reconnect-trx",
+      "reason": "pareto分布下中等选择率查询，结合重连操作，其执行计划生成依赖explain_extra_common函数，该函数参数名已从quick_type改为range_scan_type。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-p_sel10-reconnect-trx-socket",
+      "reason": "均匀分布下的中等选择率查询，reconnect可能使优化器重新计算访问路径，而新的AccessPath类型系统可能影响决策一致性。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-upd_insdel1-notrx-socket",
+      "reason": "读写混合负载，包含更新、插入、删除，查询部分可能涉及复杂range scan，其执行计划展示逻辑在opt_explain.cc中被修改。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-upd_insdel1-notrx-socket",
+      "reason": "pareto分布下的混合负载，查询路径可能涉及index merge或skip scan，这些路径的类型映射已变更，可能影响性能。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-upd_insdel1-trx-socket",
+      "reason": "均匀分布下的混合事务负载，其查询执行路径的选择和解释逻辑均受到本次AccessPath类型重构的影响，尤其是explain_extra部分。"
+    }
+  ]
+}

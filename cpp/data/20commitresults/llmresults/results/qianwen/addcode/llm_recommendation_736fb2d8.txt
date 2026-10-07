@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-trx",
+      "reason": "该测试用例涉及索引范围扫描，而代码变更中对IndexRangeScanIterator进行了重构和重命名，可能影响其性能表现。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "此测试用例使用了范围扫描操作，而QUICK_RANGE_SELECT被重命名为IndexRangeScanIterator，直接影响该功能模块。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-upd_noidx1-trx",
+      "reason": "更新操作可能触发索引跳过扫描（IndexSkipScan），而QUICK_SKIP_SCAN_SELECT已重命名为IndexSkipScanIterator，可能影响性能。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize100-notrx-socket",
+      "reason": "有序范围查询依赖于索引扫描迭代器，而相关类如QUICK_RANGE_SELECT已被重命名，可能导致执行计划变化。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "DISTINCT范围查询可能利用GroupIndexSkipScan，而QUICK_GROUP_MIN_MAX_SELECT已重命名为GroupIndexSkipScanIterator。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-ins_only1-trx",
+      "reason": "插入操作后可能引发索引合并扫描（IndexMerge），QUICK_INDEX_MERGE_SELECT已重命名为IndexMergeIterator。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "聚合函数sum结合范围查询可能使用GroupIndexSkipScan，受QUICK_GROUP_MIN_MAX_SELECT重命名影响。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize100-trx-socket",
+      "reason": "大结果集的范围查询直接依赖IndexRangeScanIterator，该类由QUICK_RANGE_SELECT重命名而来，影响显著。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "选择性更新无索引字段可能触发索引跳过扫描，与新命名的IndexSkipScanIterator密切相关。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "有序范围扫描是IndexRangeScan的主要应用场景，此次类名变更可能影响优化器决策和执行效率。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize100-trx",
+      "reason": "高并发读取大结果集依赖高效的索引扫描机制，IndexRangeScanIterator的重构可能带来性能波动。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-trx",
+      "reason": "低选择性更新操作可能使用索引跳过扫描来定位行，受IndexSkipScanIterator重命名影响。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize100-notrx",
+      "reason": "带聚合的范围查询可能采用GroupIndexSkipScan优化，该功能对应的类已被重命名。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "DISTINCT范围查询在实现上依赖GroupIndexSkipScanIterator，其构造和初始化逻辑已变更。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-ins_only1000-notrx-socket",
+      "reason": "批量插入可能后续触发索引合并查询，而IndexMergeIterator的重命名可能影响执行路径选择。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize100-notrx-socket",
+      "reason": "短范围扫描频繁调用IndexRangeScanIterator::Read方法，该方法实现在重命名过程中可能发生变化。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-notrx-socket",
+      "reason": "有序范围读取依赖索引顺序访问，ReverseIndexRangeScanIterator的重命名可能影响反向扫描性能。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only1-notrx",
+      "reason": "单条插入后的查询可能涉及索引合并或跳过扫描，这些迭代器类均已重命名。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-upd_noidx1-notrx",
+      "reason": "更新无索引列后查询可能使用RowIDIntersection或RowIDUnion，这两个类分别被重命名为新名称。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "大结果集返回场景下，IndexRangeScanIterator的性能至关重要，任何重构都可能产生影响。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx",
+      "reason": "中等选择性更新可能触发索引跳过扫描，IndexSkipScanIterator的行为变化会影响性能。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize100-notrx",
+      "reason": "DISTINCT加范围条件可能启用GroupIndexSkipScan，其底层实现已随类重命名而调整。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize10-notrx",
+      "reason": "小范围有序查询仍依赖IndexRangeScan机制，尽管数据量小但频率高，潜在影响不可忽视。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-trx",
+      "reason": "高选择性更新可能需要精确索引定位，IndexSkipScanIterator的变更可能影响查找效率。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-notrx",
+      "reason": "SUM聚合配合范围查询可能走GroupIndexSkipScan路径，该优化器组件已重命名。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize10-trx",
+      "reason": "小结果集范围查询虽然负载轻，但作为高频操作，IndexRangeScanIterator的微小性能变化也会累积。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-upd_noidx1-notrx-socket",
+      "reason": "低选择性更新结合无索引字段，系统可能采用IndexSkipScan策略，受最新重构影响。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-notrx",
+      "reason": "DISTINCT范围查询不带结果大小限制，可能长时间运行，其使用的GroupIndexSkipScanIterator已变更。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "大规模有序范围扫描完全依赖IndexRangeScanIterator，这是本次变更的核心类之一。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-upd_insdel1-notrx-socket",
+      "reason": "混合更新插入删除操作可能导致复杂的索引维护和查询计划生成，涉及多个被重命名的迭代器类。"
+    }
+  ]
+}

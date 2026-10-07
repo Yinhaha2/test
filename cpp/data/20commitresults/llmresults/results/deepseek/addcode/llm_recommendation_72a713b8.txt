@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "涉及函数索引和排序范围查询，变更可能影响函数索引在存储过程中的使用，导致性能退化"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "包含函数索引和排序范围查询，变更可能影响函数索引优化，增加查询时间"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "涉及排序范围查询，变更可能影响函数索引处理，导致查询性能下降"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "包含函数索引和范围查询，变更可能影响函数索引优化，增加扫描开销"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "涉及函数索引和范围查询，变更可能降低索引使用效率，导致性能退化"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "包含范围查询，变更可能影响函数索引处理，增加查询延迟"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "涉及函数索引和范围查询，变更可能影响索引选择，导致全表扫描"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "包含函数索引和范围查询，变更可能降低查询优化效果，增加资源消耗"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "涉及范围查询，变更可能影响函数索引使用，导致性能退化"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "包含函数索引和聚合范围查询，变更可能影响索引优化，增加计算开销"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "涉及函数索引和聚合范围查询，变更可能降低查询效率，导致响应时间增加"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "包含聚合范围查询，变更可能影响函数索引处理，增加性能风险"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx",
+      "reason": "涉及函数索引和事务查询，变更可能影响索引在事务中的使用，导致性能退化"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize1000-trx",
+      "reason": "包含函数索引和事务查询，变更可能降低索引优化效果，增加锁竞争"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-Rsize1000-trx",
+      "reason": "涉及事务查询，变更可能影响函数索引处理，导致查询性能下降"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "包含函数索引和更新操作，变更可能影响索引维护，增加更新开销"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "涉及函数索引和更新操作，变更可能降低索引效率，导致性能退化"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "包含更新操作，变更可能影响函数索引处理，增加事务时间"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-upd_insdel1-trx-socket",
+      "reason": "涉及函数索引和插入删除操作，变更可能影响索引优化，增加操作延迟"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-upd_insdel1-trx-socket",
+      "reason": "包含函数索引和插入删除操作，变更可能降低索引性能，导致资源消耗增加"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-upd_insdel1-trx-socket",
+      "reason": "涉及插入删除操作，变更可能影响函数索引使用，增加性能风险"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "包含函数索引查询，变更可能影响索引优化，导致查询性能退化"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-notrx-socket",
+      "reason": "涉及函数索引查询，变更可能降低索引使用效率，增加扫描时间"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-notrx-socket",
+      "reason": "包含查询操作，变更可能影响函数索引处理，导致响应延迟"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-trx-socket",
+      "reason": "涉及函数索引和事务，变更可能影响索引在事务中的优化，增加性能开销"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-trx-socket",
+      "reason": "包含函数索引和事务，变更可能降低索引效率，导致事务处理变慢"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "涉及事务查询，变更可能影响函数索引使用，增加性能退化风险"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-p_sel10-reconnect-trx-socket",
+      "reason": "包含函数索引和重连查询，变更可能影响索引优化，导致连接性能下降"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-p_sel10-reconnect-trx-socket",
+      "reason": "涉及函数索引和重连查询，变更可能降低索引使用，增加查询时间"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-p_sel10-reconnect-trx-socket",
+      "reason": "包含重连查询，变更可能影响函数索引处理，导致性能退化"
+    }
+  ]
+}

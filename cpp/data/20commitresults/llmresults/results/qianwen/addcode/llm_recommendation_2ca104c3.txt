@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "该测试用例涉及范围扫描（range scan）和选择性读取，而代码变更中移除了QUICK_SELECT_I并重构了Range Scan相关类（如QUICK_RANGE_SELECT），直接影响范围扫描的执行路径和性能。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "pareto分布下使用s_ranges1进行范围查询，依赖于range_optimizer中的快速选择机制，QUICK_SELECT_I的移除可能导致ROR（Row Ordered Retrieval）扫描性能退化。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "均匀分布下的s_ranges1范围查询高度依赖range scan优化器生成高效的访问路径，QUICK_SELECT_I到RowIterator的转换可能影响迭代器初始化开销和执行效率。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-notrx",
+      "reason": "sum_ranges1操作需要高效地遍历多个范围内的记录，QUICK_SELECT_I的移除改变了底层迭代器模型，可能影响聚合查询的扫描性能。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "pareto分布下对sum_ranges1的大结果集处理依赖高效的行检索机制，ROR扫描相关的重构（如QUICK_ROR_UNION_SELECT）可能引入额外开销。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx",
+      "reason": "uniform分布下的sum_ranges1查询频繁使用range scan和快速选择，TRP生成RowIterator的方式变化可能导致执行计划构建变慢或执行效率下降。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "dst_ranges1用于去重范围查询，其性能依赖于index merge和ROR intersect机制，QUICK_ROR_INTERSECT_SELECT的修改可能影响交集计算效率。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize100-notrx",
+      "reason": "pareto分布下dst_ranges1查询利用索引合并与行ID有序检索，QUICK_INDEX_MERGE_SELECT和ROR相关类的变更可能破坏最优执行路径。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-notrx",
+      "reason": "uniform数据上dst_ranges1操作严重依赖index_merge优化，QUICK_INDEX_MERGE_SELECT构造函数及Init方法被修改，可能影响多索引合并性能。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "ord_ranges1要求结果有序返回，依赖ROR扫描保证rowid顺序，QUICK_ROR_UNION_SELECT和TRP_ROR_UNION::make_quick的变更可能影响排序稳定性与性能。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize100-notrx",
+      "reason": "pareto分布下ord_ranges1查询依赖ROR联合扫描，QUICK_ROR_UNION_SELECT::Init等函数修改可能增加初始化延迟或降低扫描吞吐量。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "uniform数据上的有序范围查询依赖高效的ROR实现，QUICK_ROR_UNION_SELECT和TRP_ROR_UNION的重构可能导致执行路径非最优。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "虽然为写负载，但p_sel1涉及点查，其背后的ref access可能间接使用range scan基础设施，QUICK_SELECT_I移除后可能影响点查执行器初始化。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-trx",
+      "reason": "pareto分布下点查频率高，若其执行路径经过range optimizer生成的quick select，则QUICK_SELECT_I的移除会影响执行上下文创建性能。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx",
+      "reason": "大结果集全字段读取场景下，DynamicRangeIterator::Init被修改，可能影响动态范围迭代器的构建速度和内存管理效率。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-Rsize1000-trx",
+      "reason": "pareto分布下大结果集查询依赖高效的行迭代机制，DynamicRangeIterator作为执行层核心组件，其Init函数变更可能影响整体吞吐。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-Rsize1000-trx",
+      "reason": "uniform分布大结果集读取直接调用DynamicRangeIterator，该类Init方法的修改可能影响每次查询的启动时间和资源分配效率。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-upd_noidx1-notrx",
+      "reason": "upd_noidx1虽为更新操作，但其WHERE条件常触发复杂范围扫描，group_min_max和skip_scan等路径的重构可能间接影响谓词评估性能。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-upd_noidx1-trx",
+      "reason": "pareto分布下无索引更新仍需定位行，若涉及min/max优化或skip scan路径，QUICK_GROUP_MIN_MAX_SELECT继承体系变更可能影响执行效率。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-upd_noidx1-notrx",
+      "reason": "uniform数据上无索引更新的定位过程可能触发range scan fallback路径，QUICK_RANGE_SELECT初始化逻辑变更可能增加单次查找延迟。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ord_ranges1-Rsize1000-notrx",
+      "reason": "显式ord_ranges1请求有序结果，完全依赖ROR扫描机制，QUICK_ROR_UNION_SELECT和TRP_ROR_UNION的修改直接影响此类查询性能。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ord_ranges1-Rsize1000-notrx",
+      "reason": "pareto分布+有序范围扫描是ROR典型应用场景，QUICK_ROR_INTERSECT_SELECT和union相关实现变更可能导致性能退化。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ord_ranges1-Rsize1000-notrx",
+      "reason": "uniform数据上大规模有序范围查询对ROR性能敏感，QUICK_ROR_UNION_SELECT::Read等函数修改可能影响批处理效率。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-sum_ranges1-Rsize1000-notrx",
+      "reason": "sum_ranges1在zipfian分布下产生倾斜访问模式，依赖高效的range scan和快速选择，QUICK_SELECT_I移除后可能影响统计信息收集和执行计划选择。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-sum_ranges1-Rsize1000-notrx",
+      "reason": "pareto分布下sum_ranges1查询易出现热点范围，QUICK_RANGE_SELECT::init_ror_merged_scan的修改可能影响多范围合并效率。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-sum_ranges1-Rsize1000-notrx",
+      "reason": "uniform数据上sum_ranges1需要稳定高效的扫描性能，QUICK_RANGE_SELECT构造函数和Init方法变更可能影响初始化延迟。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-dst_ranges1-Rsize1000-notrx",
+      "reason": "dst_ranges1在zipfian分布下需处理大量重复键值，index_merge和ROR intersect机制被修改，可能影响去重效率。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-dst_ranges1-Rsize1000-notrx",
+      "reason": "pareto分布下dst_ranges1面临高基数去重挑战，QUICK_INDEX_MERGE_SELECT和ROR扫描重构可能导致Unique结构构建变慢。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-dst_ranges1-Rsize1000-notrx",
+      "reason": "uniform数据上dst_ranges1依赖高效的索引合并与唯一性过滤，QUICK_INDEX_MERGE_SELECT::Init中unique_add调用路径变更可能影响性能。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize100-notrx",
+      "reason": "小结果集s_ranges1查询虽数据量小，但高频调用QUICK_RANGE_SELECT初始化流程，其构造函数和Init方法的修改可能增加单位查询开销。"
+    }
+  ]
+}

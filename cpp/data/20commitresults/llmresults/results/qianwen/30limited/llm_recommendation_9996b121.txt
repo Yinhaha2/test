@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例涉及多索引范围扫描和交集操作，TRP_ROR_INTERSECT转换为原生AccessPath可能影响其执行计划生成和性能表现。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "使用多个索引进行范围扫描并求交集，直接受到ROWID_INTERSECTION访问路径重构的影响，可能导致执行效率变化。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "帕累托分布下多索引范围查询，依赖ROR_INTERSECT机制，代码变更会影响其子迭代器可见性和执行时间统计。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "目标为分布式范围查询且涉及多索引合并，ROWID_INTERSECTION的重构会直接影响其访问路径选择与性能。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布下的多索引合并查询，受TRP_ROR_INTERSECT转为AccessPath影响，可能导致执行计划改变。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "帕累托分布下多索引合并场景，是ROR_INTERSECT的主要应用场景之一，重构后可能影响结果排序和性能。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "有序范围扫描结合多索引交集操作，ROWID_INTERSECTION的优化会影响其行ID排序行为及执行效率。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀数据上的有序范围查询依赖ROR_INTERSECT实现高效检索，结构变更可能导致性能波动。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "帕累托分布+有序范围+多索引交集，高度依赖ROR_INTERSECT功能，是最直接受影响的查询类型之一。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "聚合类范围查询若涉及多索引交集，则会受到AccessPath模型变更带来的执行计划调整影响。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "全表扫描替代或索引交集用于聚合计算时，新的AccessPath结构可能改变成本估算和执行方式。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "在高倾斜数据上进行聚合范围查询，若使用ROR_INTERSECT则受本次重构显著影响。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx-socket",
+      "reason": "大结果集范围查询可能触发索引合并策略，其执行路径现在由新的AccessPath控制，影响性能可观测性。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx-socket",
+      "reason": "大结果集下索引交集是否启用取决于优化器决策，而此次重构改变了底层实现机制。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize1000-trx-socket",
+      "reason": "帕累托分布大数据量范围查询常使用ROR_INTERSECT，重构后执行时间和资源消耗可能发生变动。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize100-notrx-socket",
+      "reason": "中等规模多索引范围交集查询，虽数据量较小但仍依赖ROR_INTERSECT逻辑，受AccessPath转换影响。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize100-notrx-socket",
+      "reason": "中等结果集的索引交集操作，其执行路径构建和迭代器组织方式因本次修改发生变化。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize100-notrx-socket",
+      "reason": "帕累托分布中等范围查询，仍可能走ROR_INTERSECT路径，因此受新AccessPath结构影响。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "分布式中等范围查询若涉及多索引合并，其执行计划将反映新的ROWID_INTERSECTION实现细节。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "均匀分布下中等规模索引合并查询，受AccessPath化改造影响，可能导致执行效率微调。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "帕累托分布中等范围查询，若使用ROR_INTERSECT则其性能和执行路径将随本次变更而变化。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize100-notrx-socket",
+      "reason": "有序范围查询配合索引交集，ROWID排序行为可能因新AccessPath设计而略有不同。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize100-notrx-socket",
+      "reason": "有序范围扫描结合ROR_INTERSECT是典型场景，重构后子迭代器可见性增强，可能影响性能分析。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize100-notrx-socket",
+      "reason": "帕累托分布有序范围查询，对ROR_INTERSECT路径敏感，变更后EXPLAIN ANALYZE输出可能不同。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize10-notrx-socket",
+      "reason": "小结果集多索引交集查询，虽然负载轻，但执行路径已切换至新AccessPath框架，仍受影响。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize10-notrx-socket",
+      "reason": "小规模均匀分布索引交集查询，其访问路径创建流程已被本次变更所覆盖。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize10-notrx-socket",
+      "reason": "小结果集帕累托查询也可能使用ROR_INTERSECT，因此需验证新AccessPath下的稳定性与性能。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize10-notrx-socket",
+      "reason": "小规模分布式范围查询若命中多个索引，将通过新的ROWID_INTERSECTION路径执行。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize10-notrx-socket",
+      "reason": "小结果集均匀分布多索引查询，其执行路径构造依赖于更新后的access_path.cc逻辑。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize10-notrx-socket",
+      "reason": "最小粒度帕累托分布索引交集查询，尽管数据量小，但仍运行在重构后的AccessPath之上。"
+    }
+  ]
+}

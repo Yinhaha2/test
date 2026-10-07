@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx-socket",
+      "reason": "该变更涉及GROUP BY WITH ROLLUP和窗口函数的执行稳定性，此测试用例使用prepared statement且涉及复杂查询模式，可能触发Item_cache生命周期问题。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "使用了prepared statement和范围查询，与ROLLUP相关的比较器逻辑变更可能导致性能退化或行为变化。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "预编译语句结合选择性更新操作，在ROLLUP解析中可能因set_cmp_func调用位置改变而影响执行计划缓存。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下有序范围扫描配合prepared statement，易受比较器注入逻辑变更影响，特别是类型转换缓存机制调整。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "聚合查询（sum）配合ROLLUP场景直接关联到resolve_rollup_item的修改，可能引发结果一致性或性能波动。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize10-notrx-socket",
+      "reason": "目标数据分布不均时进行分组统计，变更后refresh_comparators_after_rollup可能引入额外开销。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-notrx-socket",
+      "reason": "pareto分布写密集型负载，涉及多次执行prepared statement，原bug正是在第二次执行时报错，风险极高。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布下的有序范围读取，常用于ROLLUP分析场景，其执行路径会经过WalkAndReplace逻辑，受set_cmp_func移除影响。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "pareto分布+sum聚合，典型OLAP场景，直接受Query_block::resolve_rollup_item变更影响，需验证性能是否退化。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize100-trx",
+      "reason": "zipfian分布高热点访问，结合prepared statement，可能暴露Item_cache对象生命周期管理问题。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-trx",
+      "reason": "事务型预编译查询，涉及优化阶段比较器设置，变更后可能绕过不必要的set_cmp_func调用，但需确认无副作用。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "写操作使用prepared statement，若涉及GROUP BY WITH ROLLUP，则可能触发原segmentation fault路径。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-upd_noidx1-notrx-socket",
+      "reason": "pareto读+无索引更新，可能包含ROLLUP子句，且执行多次，是原bug复现的高危场景。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-p_sel10-reconnect-trx-socket",
+      "reason": "连接重连后执行prepared statement，模拟多轮执行环境，正好覆盖Item_cache被错误引用的问题场景。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-ins_only1-notrx",
+      "reason": "插入密集型预编译语句，若后续查询含ROLLUP，则第一次执行创建的Item_cache可能在第二次执行时失效。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-notrx",
+      "reason": "zipfian分布下求和操作，常伴随ROLLUP使用，是refresh_comparators_after_rollup的主要应用场景之一。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize100-trx",
+      "reason": "固定结果集大小返回，可能用于报表类ROLLUP查询，受比较器刷新机制变更直接影响。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only1-trx-socket",
+      "reason": "频繁插入并使用prepared statement，若后续有ROLLUP查询则可能触发use-after-free问题。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-upd_noidx1-trx-socket",
+      "reason": "无索引更新配合prepared statement，可能涉及复杂表达式比较，依赖Arg_comparator的正确初始化。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-notrx",
+      "reason": "有序范围扫描结合zipfian分布，常见于带ROLLUP的时间序列分析，受resolve_rollup_item逻辑变更影响。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-trx",
+      "reason": "低选择率更新配合pareto分布，若语句含GROUP BY WITH ROLLUP，则为原segfault高发场景。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-notrx-socket",
+      "reason": "distinct范围查询，可能涉及隐式排序与分组，其比较逻辑受Arg_comparator::cache_converted_constant变更影响。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "统计类范围查询，通常用于聚合分析，直接受ROLLUP解析器变更影响。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-trx",
+      "reason": "高热点低选择率无索引更新，若语句结构复杂（如含ROLLUP），则可能触发比较器重建问题。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "大结果集求和查询，典型ROLLUP使用场景，需验证refresh_comparators_after_rollup是否带来性能开销。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx",
+      "reason": "大结果集返回配合事务，可能涉及多次执行同一prepared statement，是use-after-free问题的理想复现场景。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "均匀分布低选择率更新，若语句含复杂比较表达式，则受Arg_comparator缓存机制变更影响。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-trx",
+      "reason": "pareto分布事务读，常用于模拟真实OLAP负载，涉及ROLLUP可能性高，应优先验证。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-p_sel10-reconnect-trx-socket",
+      "reason": "中等选择率查询配合重连，模拟应用层连接池行为，容易暴露prepared statement跨执行状态残留问题。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-ins_only1000-notrx-socket",
+      "reason": "大批量插入后可能执行ROLLUP查询，首次执行生成Item_cache，二次执行若未正确重建则出错。"
+    }
+  ]
+}

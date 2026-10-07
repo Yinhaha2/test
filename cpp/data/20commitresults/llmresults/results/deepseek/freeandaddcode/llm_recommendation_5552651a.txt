@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "该测试用例涉及范围扫描和事务处理，代码变更移除了TABLE_READ_PLAN结构，直接影响了范围优化器中的test_quick_select函数，可能导致范围扫描性能退化。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "该测试用例包含读写操作和范围扫描，变更影响了partition_pruning和range_optimizer中的关键函数，可能影响分区修剪和范围扫描的性能。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx",
+      "reason": "该测试用例涉及高选择性查询和事务，代码变更影响了索引合并和行ID有序检索计划，可能导致索引扫描和合并操作的性能变化。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例包含有序范围扫描，变更影响了skip_scan_plan和range_optimizer中的函数，可能影响跳过扫描和范围优化的效率。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-upd_noidx1-notrx-socket",
+      "reason": "该测试用例涉及无索引更新操作，代码变更影响了sql_delete和sql_update中的表访问路径创建，可能影响更新操作的执行计划生成。"
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "变更涉及范围扫描优化器核心逻辑，该测试用例使用范围扫描（Rsize1000）且涉及事务，可能因TRP_RANGE转换为AccessPath导致性能退化"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "变更影响范围扫描和EXPLAIN输出，该测试用例使用有序范围扫描（ord_ranges1）和大范围（Rsize1000），可能因范围存储和输出逻辑变化导致性能变化"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "变更涉及范围扫描计划生成，该测试用例使用分布范围扫描（dst_ranges1），可能因TRP_RANGE转换影响扫描效率"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "变更影响索引合并和ROR扫描，该测试用例使用读写混合负载和范围扫描，可能因索引合并逻辑变化导致性能退化"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "变更涉及范围优化器跟踪输出，该测试用例使用聚合范围扫描（sum_ranges1），可能因跟踪逻辑变化影响执行计划选择"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx",
+      "reason": "变更影响连接优化器和访问路径创建，该测试用例使用高选择率（p_sel10）和事务，可能因AccessPath构造变化导致性能波动"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "变更涉及范围扫描描述和打印逻辑，该测试用例使用大范围扫描（s_ranges1, Rsize1000），可能因范围输出精度变化影响优化器行为"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-upd_noidx1-notrx-socket",
+      "reason": "变更影响动态范围迭代器，该测试用例涉及无索引更新操作，可能因迭代器初始化逻辑变化导致性能退化"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-upd_noidx1-trx-socket",
+      "reason": "变更涉及范围扫描计划和执行器，该测试用例结合范围扫描和更新操作，可能因TRP_RANGE转换影响更新性能"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "变更影响索引合并和范围扫描，该测试用例使用低选择率（p_sel1）和更新操作，可能因索引合并路径变化导致性能下降"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-notrx-socket",
+      "reason": "变更涉及范围优化器关键函数，该测试用例使用分布范围扫描，可能因test_quick_select等函数修改影响扫描效率"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-notrx-socket",
+      "reason": "变更影响ROR扫描和索引合并，该测试用例使用读写负载和范围扫描，可能因ROR扫描子迭代器输出逻辑变化导致性能变化"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize100-trx",
+      "reason": "变更涉及范围扫描成本估算和路径创建，该测试用例使用中等范围（Rsize100）和事务，可能因AccessPath大小限制调整影响性能"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "变更影响连接优化器中的表顺序优化，该测试用例使用均匀分布和事务，可能因find_best_ref函数修改导致连接计划变化"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize100-notrx-socket",
+      "reason": "变更优化范围跟踪输出，该测试用例使用有序范围和中型范围，可能因范围存储基于实际值而非SEL_ROOT影响执行计划"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-upd_insdel1-notrx-socket",
+      "reason": "变更影响索引合并和ROR扫描的迭代器创建，该测试用例涉及更新、插入、删除混合操作，可能因quick对象生成逻辑变化导致性能退化"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize100-notrx-socket",
+      "reason": "变更涉及范围扫描辅助函数，该测试用例使用标准范围扫描，可能因append_range_to_string等函数修改影响调试和优化输出"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-upd_noidx1-notrx-socket",
+      "reason": "变更影响半连接重复消除设置，该测试用例使用低选择率和更新操作，可能因setup_semijoin_dups_elimination函数变化影响连接性能"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-notrx-socket",
+      "reason": "变更涉及范围扫描计划的基本信息跟踪，该测试用例使用聚合范围扫描，可能因trace_basic_info逻辑更新影响性能分析"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "变更影响动态范围迭代器初始化，该测试用例使用高选择率和更新操作，可能因DynamicRangeIterator::Init修改导致迭代效率变化"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "变更涉及索引合并计划生成，该测试用例使用大范围扫描，可能因TRP_INDEX_MERGE::make_quick函数变化影响合并扫描性能"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-trx-socket",
+      "reason": "变更影响连接类型计算，该测试用例使用高选择率和事务，可能因calc_join_type函数修改影响连接策略选择"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-upd_noidx1-trx",
+      "reason": "变更涉及范围扫描计划的关键信息添加，该测试用例结合范围扫描和更新，可能因TRP_RANGE::add_info_string等函数变化影响计划展示和性能"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-upd_insdel1-trx-socket",
+      "reason": "变更影响ROR联合扫描，该测试用例涉及更新、插入、删除操作，可能因TRP_ROR_UNION::make_quick函数修改导致扫描性能退化"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "变更涉及范围扫描参数获取，该测试用例使用分布范围和中型范围，可能因get_key_scans_params函数变化影响扫描计划生成"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-trx-socket",
+      "reason": "变更影响最佳引用查找，该测试用例使用低选择率和事务，可能因Optimize_table_order::find_best_ref函数修改影响索引选择"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-notrx",
+      "reason": "变更涉及范围优化器中的快速选择测试，该测试用例使用范围扫描，可能因test_quick_select函数核心逻辑变化影响扫描效率"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel20-upd_noidx1-trx-socket",
+      "reason": "变更影响索引合并和范围扫描的迭代器释放，该测试用例使用极高选择率和更新操作，可能因quick对象管理变化导致内存或性能问题"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-notrx-socket",
+      "reason": "变更涉及范围扫描的调试输出，该测试用例使用大范围扫描，可能因print_quick函数修改影响优化器跟踪和潜在性能"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-upd_noidx1-notrx-socket",
+      "reason": "变更影响ROR扫描获取逻辑，该测试用例使用高选择率和更新操作，可能因get_ror_union_trp函数变化影响行ID有序检索性能"
+    }
+  ]
+}

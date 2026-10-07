@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize10-notrx-socket",
+      "reason": "该测试用例涉及范围扫描和非唯一索引的组合查询，可能触发ROR_UNION访问路径。代码变更将TRP_ROR_UNION转换为原生AccessPath，执行计划生成和迭代器创建逻辑发生变化，可能影响查询性能。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "pareto分布下多范围查询可能使用ROR_UNION进行行ID联合检索。本次变更重构了ROWID_UNION的访问路径实现，优化器到执行器的衔接方式改变，可能导致执行性能波动。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "大结果集的分布式范围查询容易采用ROR_UNION策略合并多个索引扫描。变更涉及rowid_union的迭代器创建和成本计算逻辑，可能影响此类查询的执行效率。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "zipfian分布下热点数据的范围查询可能触发索引合并操作。ROWID_UNION作为新AccessPath类型的实现被修改，其子节点处理和结果合并逻辑变化可能影响性能表现。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布与大范围查询结合时，优化器倾向于选择ROR_UNION访问路径。此次变更重构了相关执行流程，从TRP包装转为原生AccessPath支持，可能带来性能退化风险。"
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试涉及范围扫描（s_ranges）和索引访问路径，而代码变更移除了QUICK_SELECT_I并重构了RowIterator的生成方式，直接影响范围扫描性能。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下使用s_ranges进行范围查询，依赖于range optimizer中的QUICK_RANGE_SELECT等类，这些正是本次变更中被修改的核心组件。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布下的大范围扫描对range scan路径敏感，且文件range_scan.cc中的QUICK_RANGE_SELECT构造函数已被修改，可能影响初始化性能。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "sum聚合操作常结合group_min_max优化器路径执行，而QUICK_GROUP_MIN_MAX_SELECT继承关系已从QUICK_SELECT_I改为TableRowIterator，可能影响执行计划效率。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto数据分布加剧了索引访问不均，结合sum_ranges与group_min_max优化器路径，受QUICK_GROUP_MIN_MAX_SELECT重构影响较大。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "uniform分布下大量sum范围查询会触发group_min_max优化策略，其对应的make_quick实现已被修改，可能导致性能退化。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "dst_ranges用于去重场景，常与index merge或ROR扫描结合，而rowid_ordered_retrieval相关类（如QUICK_ROR_UNION_SELECT）已被调整。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下dst_ranges查询更易产生不规则rowid访问模式，ROR扫描路径的Init和Read方法均被修改，影响显著。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "uniform分布下dst_ranges仍需高效处理多索引合并，TRP_INDEX_MERGE::make_quick被修改，影响index_merge路径构建效率。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "ord_ranges要求有序返回结果，依赖ROR扫描保证顺序性，QUICK_ROR_INTERSECT_SELECT和UNION的构造及Init函数均受影响。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下ord_ranges查询压力更大，ROR路径的push_quick_back和init_ror_merged_scan逻辑变更可能引入额外开销。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "uniform分布下频繁有序范围扫描高度依赖ROR机制，其底层迭代器创建方式改变可能导致性能波动。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "虽然为写负载，但p_sel1表示高选择性点查，可能走skip-scan路径，而TRP_SKIP_SCAN::make_quick已被修改。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-trx",
+      "reason": "pareto分布下点查集中在热点数据，skip-scan优化路径被启用概率高，QUICK_SKIP_SCAN_SELECT构造函数变更影响初始化性能。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx-socket",
+      "reason": "大结果集返回场景依赖高效的动态范围扫描，DynamicRangeIterator::Init被修改，可能影响结果集流式输出性能。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx-socket",
+      "reason": "uniform分布下Rsize1000查询覆盖广，DynamicRangeIterator作为执行层入口，其Init函数变更可能拖慢整体响应时间。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize1000-trx",
+      "reason": "pareto分布导致部分索引页热点，结合大结果集返回，DynamicRangeIterator与底层QUICK接口交互频繁，受重构影响明显。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-trx-socket",
+      "reason": "通用只读事务型查询，涉及多种访问路径选择，explain_access_path中对AccessPath的描述更新不完整，可能误导执行计划展示。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-trx-socket",
+      "reason": "uniform分布下PS预编译语句频繁执行，访问路径缓存与重建受QUICK_SELECT_I移除影响，TableRowIterator替代方案尚未完全优化。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-trx",
+      "reason": "pareto分布下PS语句执行偏差大，某些路径成为瓶颈，尤其是index_merge和ROR联合使用时，相关TRP::make_quick均被修改。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-upd_noidx1-notrx-socket",
+      "reason": "无索引更新需先定位行再修改，定位过程依赖range scan，QUICK_RANGE_SELECT::Init被修改，可能增加读阶段延迟。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-upd_noidx1-notrx",
+      "reason": "pareto分布下热点行更新频繁，读取路径性能退化将直接放大整体延迟，尤其在range scan初始化成本上升时更为明显。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-upd_noidx1-notrx-socket",
+      "reason": "uniform分布下upd_noidx1操作广泛分布，每次都需要独立range scan查找，QUICK_RANGE_SELECT构造函数变更带来累积开销。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-p_sel10-reconnect-trx-socket",
+      "reason": "p_sel10中等选择性查询可能触发index_merge，而QUICK_INDEX_MERGE_SELECT的Init和构造函数已被修改，影响连接后查询性能。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-p_sel10-reconnect-trx",
+      "reason": "pareto分布下p_sel10查询集中在少数键值，index_merge路径被频繁使用，其快速选择器初始化逻辑变更可能导致性能下降。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-p_sel10-reconnect-trx-socket",
+      "reason": "uniform分布下p_sel10仍有一定并发量，index_merge路径的稳定性受TRP_INDEX_MERGE::make_quick实现变更影响。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ins_only1000-notrx-socket",
+      "reason": "虽为插入，但可能包含唯一性检查或二级索引维护，涉及隐式range scan判断是否存在冲突，受QUICK_RANGE_SELECT影响。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-ins_only1000-notrx-socket",
+      "reason": "pareto分布下插入热点索引页，唯一性校验路径变长，QUICK_RANGE_SELECT初始化耗时增加将拖慢整体插入速率。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only1000-notrx-socket",
+      "reason": "uniform分布下大量插入仍需频繁索引存在性检查，QUICK_RANGE_SELECT相关变更带来的微小延迟会被放大。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-notrx-socket",
+      "reason": "基础只读查询测试，作为基准负载，任何访问路径性能变化都会反映在其响应时间和吞吐上，适合检测整体回归。"
+    }
+  ]
+}

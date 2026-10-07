@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx",
+      "reason": "该变更涉及TRP_ROR_UNION到AccessPath的转换，主要影响行ID有序检索和联合查询的执行路径。此测试用例使用ps（预编译语句）和Rsize1000的大结果集，在zipfian分布下容易触发索引合并和ROR联合扫描，因此最可能受到新AccessPath实现的影响。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize1000-trx",
+      "reason": "pareto分布具有高度倾斜的数据访问模式，结合大结果集Rsize1000和预编译语句，很可能触发ROR_UNION优化路径。代码变更重构了ROWID_UNION的访问路径创建逻辑，此类高选择性查询的性能可能受到影响。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx-socket",
+      "reason": "均匀分布下的大结果集查询在预编译语句中频繁执行，可能利用ROR联合扫描优化。变更修改了CreateIteratorFromAccessPath中ROWID_UNION的迭代器创建逻辑，通过socket连接的场景可能暴露新实现的性能差异。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "sum_ranges聚合查询在非事务模式下运行，依赖高效的行检索机制。ROR_UNION作为AccessPath的重构可能影响多范围扫描的合并效率，特别是在zipfian分布下热点数据的访问性能。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "s_ranges范围查询结合pareto分布和大结果集，是典型的ROR_UNION应用场景。变更涉及trace_basic_info_rowid_union等诊断信息输出修改，可能影响此类复杂查询的执行计划生成和性能表现。"
+    }
+  ]
+}

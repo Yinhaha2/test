@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "该测试用例涉及读写操作和临时表使用，代码变更修复了CTE临时表引用计数问题，可能影响临时表创建和销毁的性能，尤其在多引用场景下。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx",
+      "reason": "事务性读写测试，CTE和临时表在事务中频繁使用，变更可能影响临时表管理效率，导致性能退化。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "只读查询但涉及复杂查询和临时表，代码变更优化了CTE临时表引用处理，可能影响查询执行计划性能。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-upd_noidx1-notrx-socket",
+      "reason": "更新操作可能触发临时表重建，变更修复了NULL指针解引用问题，但可能引入额外开销。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "排序和范围查询常使用CTE，变更影响临时表生命周期管理，可能导致性能波动。"
+    }
+  ]
+}

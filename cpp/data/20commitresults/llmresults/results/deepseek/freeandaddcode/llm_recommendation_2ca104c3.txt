@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "该测试用例涉及范围扫描和索引合并操作，代码变更移除了QUICK_SELECT_I并直接使用RowIterators，可能影响范围优化器的性能，特别是在处理大量范围查询时。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "变更影响了ROR（RowID Ordered Retrieval）扫描的实现，此测试用例包含有序范围查询，可能因ROR扫描的特殊处理变更而出现性能退化。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "涉及索引合并和范围扫描的读写混合负载，代码变更中索引合并相关的初始化函数被修改，可能影响查询执行效率和性能。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "测试用例包含聚合函数和范围扫描，变更影响了group_min_max相关代码，可能对MIN/MAX聚合查询的性能产生负面影响。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-upd_insdel1-trx-socket",
+      "reason": "读写操作频繁，涉及动态范围扫描和索引访问，代码变更中DynamicRangeIterator的初始化被修改，可能在高并发更新场景下引发性能问题。"
+    }
+  ]
+}

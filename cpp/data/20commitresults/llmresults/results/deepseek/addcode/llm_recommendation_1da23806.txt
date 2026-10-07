@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "该测试用例涉及范围扫描和事务处理，代码变更中重命名了INDEX_RANGE_SCAN为TRP_WRAPPER，可能影响范围扫描的性能和事务一致性。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "读写混合负载且使用Zipfian分布，变更影响索引范围扫描路径，可能导致查询优化器选择不同的访问路径，引起性能退化。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "只读查询涉及排序范围扫描，代码变更在多个优化器文件中修改了访问路径类型，可能影响排序和范围扫描的效率。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx",
+      "reason": "读写事务中使用Pareto分布和部分选择，变更影响索引合并和范围优化器，可能导致事务处理中的索引扫描性能变化。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "只读查询涉及不同大小范围扫描，代码变更在range_optimizer中修改了多个函数，可能影响范围扫描的执行计划和性能。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-upd_noidx1-notrx-socket",
+      "reason": "更新操作无索引，但变更涉及索引范围扫描的重命名，可能间接影响更新操作的查询优化，导致性能退化。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "只读查询使用Zipfian分布和特定范围大小，变更影响访问路径的创建和解释，可能改变范围扫描的行为。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "读写事务中部分选择和更新操作，代码变更在sql_planner和sql_executor中修改了优化逻辑，可能影响查询计划和性能。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-upd_noidx1-notrx-socket",
+      "reason": "只读查询涉及更新无索引操作，变更在多个核心文件中重命名索引范围扫描类型，可能引起解释计划和执行路径的变化。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "高并发读写事务，变更影响索引合并和范围优化，可能导致在部分选择场景下的性能不稳定。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "只读查询包含聚合和范围扫描，代码变更在opt_explain中修改了解释逻辑，可能影响查询分析和性能监控。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-notrx-socket",
+      "reason": "读写负载使用Pareto分布，变更涉及索引范围扫描的批量模式判断，可能影响非事务性查询的性能。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize10-notrx-socket",
+      "reason": "小范围扫描和Zipfian分布，变更在range_optimizer中修改了快速选择逻辑，可能优化或退化小范围查询性能。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "均匀分布下的读写事务，代码变更影响访问路径的迭代器创建，可能导致事务执行路径的改变和性能波动。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-trx",
+      "reason": "只读事务使用Pareto分布，变更在索引合并计划中修改了make_quick函数，可能影响事务中的索引扫描效率。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-trx",
+      "reason": "Zipfian分布下的读写事务，重命名索引范围扫描类型可能引入新的bug，导致事务处理性能下降。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-upd_noidx1-trx-socket",
+      "reason": "只读事务涉及更新无索引，变更在sql_executor中修改了动态范围迭代器，可能影响查询执行和资源使用。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-upd_insdel1-notrx-socket",
+      "reason": "读写负载包含更新、插入和删除操作，代码变更影响范围扫描路径，可能导致混合操作性能退化。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize100-trx",
+      "reason": "只读事务特定范围大小，变更在抽象查询计划中修改了类型计算，可能影响查询优化器的决策和性能。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-trx-socket",
+      "reason": "低选择率的读写事务，变更影响索引范围扫描的批量模式，可能导致在高并发下的性能问题。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "只读查询大范围扫描，代码变更在多个文件中调整了访问路径，可能优化或退化大范围查询性能。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-ins_only1000-notrx-socket",
+      "reason": "仅插入操作负载，变更可能间接影响索引维护和范围扫描，导致插入性能变化。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-notrx-socket",
+      "reason": "只读查询排序范围扫描，变更在opt_explain中修改了额外信息解释，可能影响查询分析和调优。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "低选择率更新操作，代码变更在sql_planner中修改了最佳引用查找，可能影响查询计划生成和性能。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-notrx-socket",
+      "reason": "聚合查询和范围扫描，变更影响范围优化器的成本估算，可能导致聚合操作性能波动。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-upd_insdel1-trx-socket",
+      "reason": "读写事务中的更新、插入和删除，变更在secondary engine mock中修改了路径断言，可能影响执行引擎兼容性。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "不同大小范围扫描，代码变更在rowid有序检索计划中修改了make_quick，可能影响范围扫描性能。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel20-upd_noidx1-trx-socket",
+      "reason": "高选择率更新操作，变更可能引入范围扫描路径的回归，导致在高负载下的性能退化。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-notrx-socket",
+      "reason": "只读查询中等范围大小，变更在多个核心模块中重命名访问路径类型，可能引起性能不一致。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-ins_only1000-trx-socket",
+      "reason": "大量插入操作事务，代码变更影响索引范围扫描的批量处理，可能优化或退化插入性能。"
+    }
+  ]
+}

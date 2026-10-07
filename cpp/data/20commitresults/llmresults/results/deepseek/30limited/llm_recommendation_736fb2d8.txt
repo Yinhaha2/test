@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "涉及索引范围扫描，变更影响IndexRangeScanIterator类，可能影响范围查询性能"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-notrx",
+      "reason": "大量范围扫描操作，受IndexRangeScanIterator重命名影响，可能引入性能退化"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx",
+      "reason": "Zipfian分布的范围查询，IndexRangeScanIterator变更可能影响扫描效率"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "有序范围扫描，ReverseIndexRangeScanIterator重命名可能影响反向扫描性能"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "Pareto分布的有序范围查询，受ReverseIndexRangeScanIterator变更影响"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "Zipfian分布的范围扫描，IndexRangeScanIterator重命名可能影响查询优化"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "读写混合负载，涉及多种索引扫描类型，变更可能影响迭代器性能"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "分布式范围查询，IndexRangeScanIterator变更可能影响范围处理逻辑"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "Pareto分布的范围扫描，受IndexRangeScanIterator重命名影响"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "均匀分布的读写事务，可能使用索引合并，IndexMergeIterator变更影响性能"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "Zipfian分布的分布式范围查询，IndexRangeScanIterator重命名可能引入延迟"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "范围求和查询，受IndexRangeScanIterator变更影响，可能影响聚合性能"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-trx-socket",
+      "reason": "Pareto分布的读写事务，可能涉及GroupIndexSkipScanIterator，变更影响分组扫描"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "Pareto分布的范围求和，IndexRangeScanIterator重命名可能影响计算效率"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "Zipfian分布的范围求和，受IndexRangeScanIterator变更影响"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-trx",
+      "reason": "Zipfian分布的读写事务，可能使用索引跳过扫描，IndexSkipScanIterator变更影响性能"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布的范围扫描，IndexRangeScanIterator重命名可能影响扫描路径"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "Pareto分布的分布式范围查询，受IndexRangeScanIterator变更影响"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-trx",
+      "reason": "高选择性的读写事务，可能使用索引合并，IndexMergeIterator变更引入风险"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "Zipfian分布的有序范围查询，ReverseIndexRangeScanIterator重命名可能影响排序扫描"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "Pareto分布的有序范围扫描，受ReverseIndexRangeScanIterator变更影响"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx",
+      "reason": "Pareto分布的高选择性读写，可能涉及GroupIndexSkipScanIterator，变更影响最小/最大扫描"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布的分布式范围查询，IndexRangeScanIterator重命名可能影响范围处理"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-trx-socket",
+      "reason": "Zipfian分布的高选择性读写，可能使用索引跳过扫描，IndexSkipScanIterator变更影响效率"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "Pareto分布的范围扫描，受IndexRangeScanIterator变更影响"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-upd_noidx1-notrx-socket",
+      "reason": "更新操作可能触发索引扫描，IndexRangeScanIterator重命名影响扫描性能"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "Zipfian分布的范围扫描，IndexRangeScanIterator变更可能影响查询执行"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-upd_noidx1-notrx-socket",
+      "reason": "Pareto分布的更新操作，可能使用索引扫描，受迭代器重命名影响"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx-socket",
+      "reason": "高负载范围查询事务，IndexRangeScanIterator变更可能引入性能波动"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "Zipfian分布的高选择性更新，可能涉及多种索引迭代器，变更综合影响性能"
+    }
+  ]
+}

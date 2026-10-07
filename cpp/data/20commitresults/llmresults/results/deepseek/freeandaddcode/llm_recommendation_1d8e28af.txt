@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "变更涉及ORDER BY子句处理（find_order_in_list函数），该测试用例包含ORDER BY范围查询，可能因clean_up_after_removal上下文传递变更影响子查询清理性能，导致排序操作退化。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "测试用例包含ORDER BY和子查询，变更修复了子查询清理时缺少上下文导致的错误，可能引入额外检查开销，影响复杂排序查询性能。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "变更涉及Item_sum清理逻辑简化，该测试用例包含聚合函数（如SUM）和范围查询，可能因窗口函数无条件移除变更影响聚合操作性能。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "测试用例混合子查询、排序和更新操作，变更可能增加子查询解析和清理开销，在读写事务中放大性能退化风险。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "包含子查询和范围扫描，变更确保子查询单元不被误清理，可能增加内存或计算开销，影响查询响应时间。"
+    }
+  ]
+}

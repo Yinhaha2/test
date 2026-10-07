@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-trx",
+      "reason": "该变更涉及索引范围扫描访问路径类型的重命名（INDEX_RANGE_SCAN → TRP_WRAPPER），直接影响使用预处理语句和范围扫描的只读OLTP查询。此测试用例包含ps（预处理语句）和Rsize（结果集大小控制）特征，且为均匀分布负载，最可能暴露因访问路径类型变更导致的性能退化或执行计划变化。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize100-trx",
+      "reason": "与排名第一类似，但数据分布为zipfian（更贴近真实热点数据）。由于变更影响的是核心的范围扫描访问路径，而zipfian分布下索引扫描行为更为频繁和关键，因此该测试用例对性能退化更为敏感，尽管其整体影响略低于均匀分布的基准场景。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "虽然主要变更在只读路径，但写操作中若涉及索引范围扫描的执行计划选择（如半一致性读等场景），也可能受到访问路径元信息变更的影响。该测试用例使用预处理语句并进行无索引更新，可能触发复杂的行查找逻辑，间接依赖于范围扫描路径的正确性和性能。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试明确使用了有序范围扫描（ord_ranges1）和大结果集（Rsize1000），直接依赖于底层范围扫描访问路径的实现。变更虽为重命名，但在高并发、大数据量的pareto分布下，可能暴露出路径封装（wrapper）逻辑的潜在性能开销或兼容性问题。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "聚合查询（sum_ranges1）通常需要扫描大量索引行。变更影响了索引范围扫描的核心表示，此类需要高效遍历索引的查询对扫描路径的任何微小性能下降都非常敏感，尤其是在非事务环境下，资源竞争模式不同，可能放大变更的影响。"
+    }
+  ]
+}

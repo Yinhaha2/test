@@ -1,0 +1,44 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例涉及范围扫描查询，而代码变更中对IndexRangeScanIterator和QUICK_RANGE_SELECT的重命名及其实现修改可能影响范围扫描性能，尤其是在通过AccessPath创建迭代器时。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "此测试用例使用有序范围扫描，与IndexRangeScanIterator和ReverseIndexRangeScanIterator相关。代码中对反向索引扫描（QUICK_SELECT_DESC → ReverseIndexRangeScanIterator）的重构可能影响逆序范围查询的性能。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "聚合查询常利用索引跳扫或最小最大优化。本次变更将QUICK_GROUP_MIN_MAX_SELECT重命名为GroupIndexSkipScanIterator，并修改其逻辑，可能影响此类聚合场景下的执行效率。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "虽然主要为更新操作，但读路径仍依赖范围扫描判断行是否存在。IndexRangeScanIterator等类的重构若引入额外开销，可能间接影响读取阶段的性能。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例涉及去重范围扫描，可能触发RowIDIntersectionIterator或RowIDUnionIterator（原ROR_INTERSECT/UNION）。这些类已被重命名为更一致的命名风格，且其实现被更新，可能影响结果合并性能。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "正向有序范围扫描直接依赖IndexRangeScanIterator。该类在access_path.cc中被重新命名并集成到新的迭代器体系中，任何初始化或读取路径的变化都可能影响性能。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "类似sum聚合场景会使用GroupIndexSkipScanIterator替代旧的QUICK_GROUP_MIN_MAX_SELECT。由于该类多个方法（如next_min_in_range, Read等）均被修改，聚合性能可能受到影响。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx-socket",
+      "reason": "大结果集返回场景下，IndexMergeIterator（原QUICK_INDEX_MERGE_SELECT）的重构可能影响多索引合并查询的性能，特别是在复杂WHERE条件下。"
+    }
+  ]
+}

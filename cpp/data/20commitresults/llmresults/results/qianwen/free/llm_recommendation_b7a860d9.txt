@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-notrx-socket",
+      "reason": "代码变更涉及Explain模块中范围扫描和索引访问路径的类型处理，特别是与range scan相关的extra信息生成。该测试用例包含ps-sum_ranges操作，依赖EXPLAIN输出的准确性，可能因range scan类型映射逻辑变更而受到影响。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例执行带参数化sum_ranges的只读查询，高度依赖优化器对range scan和index merge等访问路径的正确识别。代码中explain_extra_common函数修改了range scan类型的判断逻辑，可能影响执行计划展示的准确性。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "虽然主要为更新操作，但其查询部分使用ps-p_sel1条件，可能触发range scan或index skip scan。代码中移除了QS_TYPE_*枚举并替换为AccessPath::Type，若路径类型转换有误，可能导致执行计划选择偏差。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例涉及有序范围扫描（ord_ranges），直接依赖range scan路径的正确性。由于变更修改了range_scan_type在Explain中的处理方式，可能影响此类查询的执行计划解释输出。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "s_ranges1表示选择性范围查询，依赖优化器准确判断range scan类型以生成最优执行计划。代码中switch语句从quick_type转为AccessPath::Type，若类型映射不一致，可能影响性能表现。"
+    }
+  ]
+}

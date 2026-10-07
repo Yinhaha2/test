@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例涉及范围扫描（range scan）操作，而代码变更正是将INDEX_RANGE_SCAN重命名为TRP_WRAPPER，直接影响范围扫描路径的处理逻辑，可能导致执行计划或性能变化。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "使用pareto分布和范围查询，高度依赖索引范围扫描路径。此次变更影响了访问路径类型名称及后续处理流程，可能影响查询优化器选择和迭代器创建性能。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布下的范围扫描查询，直接依赖于被重命名的INDEX_RANGE_SCAN路径（现为TRP_WRAPPER），在访问路径构建和解释中均受影响，存在性能退化风险。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "聚合类范围查询，其执行计划生成依赖range access path的正确识别与构造。变更涉及CreateIteratorFromAccessPath等核心函数，可能影响执行效率。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下进行sum聚合范围查询，频繁使用range scan访问路径。代码中对trp_wrapper的调用变更可能影响快速选择器（quick select）构造性能。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀数据分布的大范围聚合查询，严重依赖range scan路径优化。变更影响ShouldEnableBatchMode判断逻辑，可能影响批处理模式启用决策和性能。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "目标范围扫描查询，其访问路径通过access_path.cc中的CreateIteratorFromAccessPath构建，此函数已修改对TRP_WRAPPER的支持，直接影响执行性能。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下的目标范围查询，依赖index range scan机制。变更涉及ExplainAccessPath输出逻辑，可能影响执行计划可读性和调试信息准确性。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布的目标范围查询，其访问路径构造受access_path.h中类型枚举变更影响，可能导致底层迭代器创建行为改变，进而影响性能。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "有序范围扫描查询，依赖range optimizer组件，而该组件多个函数如get_best_disjunct_quick已被变更文件覆盖，可能影响多范围合并策略性能。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下的有序范围查询，涉及rowid有序检索（ROR）路径，而TRP_ROR_UNION::make_quick等函数位于变更范围内，可能影响结果合并性能。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布的有序范围查询，其执行路径依赖range_optimizer.cc中的trace_quick_description和print_quick等函数，这些函数虽未改逻辑但上下文已变，需验证输出一致性。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "点查为主的选择性更新操作，虽然主要走ref访问，但在某些条件下可能回退到范围扫描。TRP_WRAPPER变更可能影响fallback路径性能评估。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-trx-socket",
+      "reason": "低选择性点查混合写入，查询优化器可能基于统计信息选择range scan路径。访问路径类型的重构可能影响成本估算和计划稳定性。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-trx-socket",
+      "reason": "均匀分布下的点查更新，仍可能触发范围扫描访问路径。CreateIteratorFromAccessPath函数变更会影响所有使用该路径的DML语句执行性能。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx-socket",
+      "reason": "大结果集范围扫描，直接使用index_range_scan相关结构。变更后trp_wrapper().trp访问方式可能引入间接层开销，影响遍历性能。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-Rsize1000-trx-socket",
+      "reason": "pareto分布下获取大量记录，依赖高效range scan实现。代码中dbug_dump调用已更新为trp_wrapper，说明调试和监控路径也发生变化，可能影响运行时诊断能力。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-Rsize1000-trx-socket",
+      "reason": "全表均匀大范围扫描，是range scan的典型应用场景。变更涉及access_path.h中的结构体字段重命名，虽为语义等价，但仍需确认无额外访问开销。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-upd_noidx1-notrx-socket",
+      "reason": "带范围条件的无索引更新，需要先执行range scan再更新。DynamicRangeIterator::Init在变更列表中，直接影响动态范围迭代器初始化性能。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-upd_noidx1-notrx-socket",
+      "reason": "pareto分布下基于范围的无索引更新，同样依赖DynamicRangeIterator。该类的Init函数属于变更范围，可能影响批量更新前的数据读取阶段性能。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-upd_noidx1-notrx-socket",
+      "reason": "均匀分布的无索引更新，需完整range scan支持。变更影响ShouldEnableBatchMode对TRP_WRAPPER的判断，可能禁用批处理导致性能下降。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-upd_noidx1-notrx-socket",
+      "reason": "读写混合负载中涉及范围更新操作，其执行计划构建依赖access path正确传递TRP指针。trp_wrapper()访问方式变更可能影响执行器与优化器交互效率。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-upd_noidx1-notrx-socket",
+      "reason": "pareto分布下的范围更新，涉及复杂访问路径构造。Explain_table_base::explain_extra_common函数被变更，可能影响EXPLAIN输出准确性，间接干扰性能分析。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-upd_noidx1-notrx-socket",
+      "reason": "均匀分布范围更新，依赖相同的访问路径机制。opt_explain.cc中explain_key_and_len_quick函数已修改对trp_wrapper的引用，可能影响执行计划展示一致性。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-p_sel10-reconnect-trx-socket",
+      "reason": "中等选择性范围查询，频繁建立连接。访问路径类型变更可能影响prepared statement的执行计划缓存有效性，导致重复优化开销增加。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-p_sel10-reconnect-trx",
+      "reason": "pareto分布中等选择性查询，reconnect场景下执行计划重建频率高。TRP_WRAPPER类型变更若影响hash或比较逻辑，可能导致计划缓存命中率下降。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-p_sel10-reconnect-trx-socket",
+      "reason": "均匀分布中等选择性查询，同样面临计划缓存问题。join_optimizer/explain_access_path.cc中AddChildrenFromPushedCondition受影响，可能影响推送条件下推性能。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "中等选择性范围更新操作，结合读写负载。CreateIteratorFromAccessPath直接处理TRP_WRAPPER路径，任何构造延迟都会传导至DML性能。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-upd_noidx1-trx",
+      "reason": "pareto分布中等选择性更新，依赖高效的range scan获取待更新行。test_quick_select函数在变更文件中，是决定是否使用quick range的关键入口。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-upd_noidx1-trx",
+      "reason": "均匀分布中等选择性更新，test_quick_select作为range优化入口之一，其所在文件被变更，尽管函数本身未动，但周边环境变化可能影响其调用上下文和性能表现。"
+    }
+  ]
+}

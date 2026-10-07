@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "涉及存储过程和用户变量查询，代码变更影响GC替换逻辑，可能导致索引使用变化和性能退化"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-p_sel1-notrx",
+      "reason": "包含存储过程和谓词查询，GC替换优化可能改变执行计划，影响查询性能"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "读写混合负载，使用存储过程和选择谓词，GC替换变更可能影响索引选择和事务性能"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-p_sel10-reconnect-trx",
+      "reason": "重连场景下的存储过程查询，GC替换逻辑变更可能导致连接间执行计划不一致"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-trx",
+      "reason": "事务性读写，使用存储过程和谓词，GC替换优化可能影响数据修改和查询性能"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-p_sel10-reconnect-trx-socket",
+      "reason": "Zipfian分布下的重连查询，GC替换变更可能加剧负载不均导致的性能波动"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "更新操作与存储过程结合，GC替换逻辑变化可能影响更新效率和索引使用"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-upd_noidx1-trx",
+      "reason": "Pareto分布下的存储过程更新，GC替换优化可能改变无索引更新的执行路径"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx",
+      "reason": "高选择率更新与存储过程，GC替换变更可能影响热点数据访问性能"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-upd_noidx1-trx",
+      "reason": "均匀分布下的存储过程更新，GC替换逻辑调整可能导致更新操作性能退化"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "Pareto分布读写，存储过程与更新结合，GC替换变化可能影响事务吞吐量"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-trx",
+      "reason": "Zipfian分布事务查询，GC替换优化可能改变高频率访问查询的执行效率"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "均匀分布读写事务，存储过程使用，GC替换逻辑变更可能影响整体事务性能"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-trx",
+      "reason": "Pareto分布事务查询，GC替换调整可能加剧长尾查询的性能问题"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-trx",
+      "reason": "Zipfian分布读写事务，GC替换优化可能影响高频操作和索引利用率"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-trx",
+      "reason": "固定范围查询与存储过程，GC替换变更可能改变范围扫描的执行计划"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx-socket",
+      "reason": "高选择率读写，存储过程使用，GC替换逻辑调整可能影响查询和更新性能"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize100-trx",
+      "reason": "Zipfian分布范围查询，GC替换优化可能改变非恒定值查询的索引选择"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-trx",
+      "reason": "均匀分布高选择率读写，GC替换变更可能影响谓词处理和事务一致性"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize100-trx",
+      "reason": "Pareto分布范围查询，GC替换逻辑变化可能影响非均匀数据访问性能"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-trx-socket",
+      "reason": "Socket连接下的Zipfian读写，GC替换优化可能加剧连接相关的性能波动"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-p_sel1-reconnect-trx-socket",
+      "reason": "重连与低选择率查询，GC替换变更可能导致执行计划重建和性能开销"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-notrx-socket",
+      "reason": "无事务Pareto读写，GC替换调整可能影响存储过程查询的响应时间"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-p_sel1-notrx",
+      "reason": "无事务Zipfian查询，GC替换优化可能改变高频访问查询的索引使用"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-notrx-socket",
+      "reason": "无事务均匀读写，GC替换逻辑变更可能影响简单查询的执行效率"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-p_sel10-reconnect-trx-socket",
+      "reason": "Pareto重连高选择率查询，GC替换变化可能增加重连后的性能不稳定"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-trx",
+      "reason": "低选择率更新与存储过程，GC替换调整可能影响更新操作的执行路径"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-p_sel10-reconnect-notrx-socket",
+      "reason": "无事务重连高选择率查询，GC替换优化可能改变查询计划和响应时间"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-upd_noidx1-notrx-socket",
+      "reason": "无事务高选择率更新，GC替换逻辑变更可能影响更新性能和索引使用"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-p_sel1-reconnect-trx",
+      "reason": "Zipfian重连低选择率查询，GC替换调整可能增加执行计划优化开销"
+    }
+  ]
+}

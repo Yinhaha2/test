@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "变更涉及范围优化器核心函数test_quick_select，直接影响范围查询性能，该测试用例使用范围扫描且事务处理，可能因TRP结构移除导致性能退化"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "变更影响索引合并和范围优化器，该测试用例使用有序范围查询和索引合并，可能因TRP移除导致范围扫描性能下降"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "变更涉及表访问路径创建和范围扫描，该测试用例使用复杂查询模式，可能因create_table_access_path函数变更导致性能退化"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "变更影响分区修剪和范围优化，该测试用例使用分区范围和点查询，可能因prune_partitions函数变更导致分区扫描效率降低"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-upd_noidx1-notrx-socket",
+      "reason": "变更涉及单表删除和更新操作，该测试用例执行无索引更新，可能因Sql_cmd_delete::delete_from_single_table变更影响更新性能"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "变更影响聚合查询的范围优化，该测试用例使用聚合和范围扫描，可能因get_quick_record_count函数变更导致统计性能下降"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx",
+      "reason": "变更涉及连接优化器和查询计划，该测试用例使用高选择性和事务，可能因make_join_query_block变更影响连接性能"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "变更影响跳过扫描和范围优化，该测试用例使用跳过扫描和大量范围，可能因get_best_skip_scan函数变更导致扫描效率降低"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "变更涉及排序优化和索引选择，该测试用例使用低选择性更新和排序，可能因test_if_skip_sort_order变更影响排序性能"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-upd_noidx1-notrx-socket",
+      "reason": "变更影响动态范围迭代器，该测试用例使用无索引更新和范围查询，可能因DynamicRangeIterator::Init变更导致迭代性能下降"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "变更涉及ROR联合路径获取，该测试用例使用高选择性更新，可能因get_ror_union_path和get_ror_union_trp变更影响行检索效率"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "变更影响索引合并计划跟踪，该测试用例使用目标范围查询，可能因trace_basic_info_index_merge变更导致诊断开销增加"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-ins_only1000-notrx-socket",
+      "reason": "变更涉及表迭代器初始化，该测试用例执行大量插入操作，可能因init_table_iterator变更影响数据插入性能"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize100-trx",
+      "reason": "变更影响最佳非连续快速选择，该测试用例使用范围扫描和事务，可能因get_best_disjunct_quick变更导致查询计划选择效率降低"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "变更涉及抽象查询计划计算，该测试用例使用均匀分布和事务，可能因AQP::Table_access::compute_type_and_index变更影响查询计划生成性能"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize100-notrx-socket",
+      "reason": "变更影响行ID有序检索计划，该测试用例使用有序范围和帕累托分布，可能因trace_basic_info_rowid_union变更导致跟踪性能开销"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx",
+      "reason": "变更涉及从引用切换到范围的优化，该测试用例使用低选择性和事务，可能因can_switch_from_ref_to_range变更影响索引切换性能"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-upd_noidx1-trx-socket",
+      "reason": "变更影响单表更新操作，该测试用例使用无索引更新和事务，可能因Sql_cmd_update::update_single_table变更影响更新执行效率"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-upd_insdel1-notrx-socket",
+      "reason": "变更涉及访问路径解释，该测试用例执行混合更新插入删除，可能因ExplainAccessPath变更导致查询解释性能下降"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize10-notrx-socket",
+      "reason": "变更影响分区修剪性能，该测试用例使用小范围目标查询，可能因prune_partitions函数优化不足导致分区过滤效率降低"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only100-trx-socket",
+      "reason": "变更涉及记录初始化和表访问路径，该测试用例执行事务性插入，可能因create_table_access_path变更影响数据访问性能"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "变更影响索引合并和范围扫描，该测试用例使用大范围扫描，可能因index_merge_plan相关变更导致合并扫描性能退化"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-upd_idx1-notrx",
+      "reason": "变更涉及索引更新操作，该测试用例使用索引更新，可能因范围优化器变更影响索引维护性能"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-notrx",
+      "reason": "变更影响快速记录计数获取，该测试用例使用中等范围查询，可能因get_quick_record_count变更导致行数估计性能下降"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "变更涉及排序顺序测试，该测试用例使用低选择性更新和排序，可能因test_if_skip_sort_order变更影响排序跳过优化"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "变更影响聚合查询范围优化，该测试用例使用大范围聚合，可能因范围优化器核心变更导致聚合性能降低"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "变更涉及连接优化器路径创建，该测试用例使用高选择性更新和连接，可能因make_join_query_block变更影响连接计划生成"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-trx",
+      "reason": "变更影响动态范围迭代器初始化，该测试用例使用事务和帕累托分布，可能因DynamicRangeIterator::Init变更导致迭代效率下降"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-ins_only1000-trx-socket",
+      "reason": "变更涉及表迭代器和访问路径，该测试用例执行事务性大量插入，可能因init_table_iterator和create_table_access_path变更影响数据加载性能"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-notrx-socket",
+      "reason": "变更影响范围优化器参数处理，该测试用例使用目标范围查询，可能因范围优化器内部结构变更导致查询优化性能退化"
+    }
+  ]
+}

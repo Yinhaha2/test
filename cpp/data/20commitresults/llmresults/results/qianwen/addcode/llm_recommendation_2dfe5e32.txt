@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "该测试用例涉及预处理语句和索引查找更新，直接依赖于ref_row_iterators中的EQRefIterator和RefIterator等迭代器实现，代码变更可能影响其执行性能。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize100-trx",
+      "reason": "使用预处理语句进行范围查询，依赖DynamicRangeIterator的实现，而该迭代器在本次变更中被移动并修改，可能影响范围扫描性能。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "pareto分布下使用预处理语句的点查更新操作，高度依赖RefIterator和EQRefIterator的行为，这些迭代器的重构可能导致性能波动。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "涉及唯一值选择率较低的查询，依赖ConstIterator和FullTextSearchIterator等基础迭代器，其初始化和读取逻辑在变更中被调整。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-ins_only1-trx-socket",
+      "reason": "插入密集型负载，虽然不直接读数据，但事务处理路径中仍会初始化TableValueConstructorIterator等迭代器，受目录结构调整影响。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "大结果集有序范围扫描，依赖IndexScanIterator（通过TableRowIterator派生），其行为与init_index和DynamicRangeIterator相关。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-upd_noidx1-notrx-socket",
+      "reason": "均匀分布下的高选择率更新，频繁调用RefIterator::Read，该函数在ref_row_iterators.cc中有重大改动。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-notrx",
+      "reason": "聚合查询但仍需行迭代器获取数据源，ZeroRowsAggregatedIterator和UnqualifiedCountIterator在变更中被修改，可能影响性能。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-notrx-socket",
+      "reason": "pareto分布混合读写负载，大量使用eq_ref和ref访问方式，核心依赖EQRefIterator和RefOrNullIterator的实现效率。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-trx-socket",
+      "reason": "固定返回行数的预处理查询，依赖create_table_access_path和init_table_iterator的正确性和性能，这两个函数均被迁移。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-trx",
+      "reason": "典型的OLTP读写事务，涉及多种迭代器如ConstIterator、EQRefIterator等，所有这些都在本次统一迁移中被重新组织。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-upd_noidx1-trx-socket",
+      "reason": "尽管是只读工作负载名称，但upd_noidx1表明可能包含更新，且pareto分布下热点行访问依赖EQRefIterator缓存机制。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "均匀分布预处理事务型负载，全面使用各类行迭代器，包括TableScanIterator和IndexScanIterator，后者继承自TableRowIterator。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "大规模顺序范围扫描，DynamicRangeIterator::Init和Read被修改，直接影响此类查询的启动和持续读取性能。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-p_sel1-upd_noidx1-trx-socket",
+      "reason": "高选择性单行更新，主要路径为EQRefIterator::Read，该方法在变更中被移动到新位置，可能引入间接开销或优化机会。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "有序范围扫描结合预处理语句，需要DynamicRangeIterator支持排序输出，其构造和初始化逻辑已被调整。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "中等选择率更新操作，使用RefIterator而非EQRefIterator，RefIterator<true>::Read和RefIterator<false>::Read均被修改。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize10-notrx-socket",
+      "reason": "低基数distinct查询，可能触发AlternativeIterator或PushedJoinRefIterator，这些迭代器的构造函数在变更中被调整。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ins_only1000-trx-socket",
+      "reason": "批量插入操作，虽以写为主，但在事务提交或回滚时仍需清理和释放迭代器资源，TableValueConstructorIterator的生命周期受影响。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize100-trx",
+      "reason": "限制返回行数的pareto查询，依赖迭代器快速定位和读取前N条记录，DynamicRangeIterator::Read性能至关重要。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx",
+      "reason": "中等选择率更新，使用RefIterator进行多行匹配，RefIterator::Read逻辑复杂度较高，变更后可能影响批处理效率。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "大范围聚合查询，需高效扫描大量数据，TableScanIterator和IndexScanIterator的性能由TableRowIterator基类决定，已统一迁移。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-ins_only1-trx",
+      "reason": "单行插入负载，涉及TableValueConstructorIterator初始化和销毁，该迭代器的构造和Init方法在变更中被移动。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize10-trx",
+      "reason": "小结果集预处理查询，对迭代器启动延迟敏感，ConstIterator和EQRefIterator的构造函数被重新组织，可能影响冷启动性能。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "均匀分布中等选择率更新，频繁调用RefIterator::Init和Read，这两个函数在ref_row_iterators.cc中均有变更。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "pareto分布下的大范围聚合，需要稳定高效的行迭代器支持，FullTextSearchIterator和DynamicRangeIterator均被修改。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-ins_only100-trx",
+      "reason": "中等批量插入，使用TableValueConstructorIterator处理VALUES列表，其内部实现细节（如key buffer管理）在FindKeyBufferAndMap中被调整。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx-socket",
+      "reason": "大结果集返回场景，依赖迭代器持续高效输出，ZeroRowsAggregatedIterator::Read和UnqualifiedCountIterator::Read被修改。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-upd_insdel1-notrx-socket",
+      "reason": "混合更新插入删除操作，涉及多种迭代器切换，包括RefOrNullIterator和PushedJoinRefIterator，它们的构造和初始化被调整。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "zipfian分布下的大范围有序扫描，完全依赖DynamicRangeIterator的能力，该迭代器的Init和Read函数在变更中被显著修改。"
+    }
+  ]
+}

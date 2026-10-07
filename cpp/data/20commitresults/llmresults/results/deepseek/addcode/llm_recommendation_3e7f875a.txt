@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "该测试用例涉及读写操作和性能模式（ps），代码变更改进了LOCK_TIME的计算和性能模式更新机制，可能影响锁等待时间的记录和性能模式数据准确性。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx",
+      "reason": "涉及事务（trx）和性能模式（ps），变更优化了锁时间累积计算和性能模式更新，可能影响事务中的锁等待统计和性能数据。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "包含事务和性能模式，代码变更确保LOCK_TIME包含所有锁等待时间，可能影响高并发下的锁性能测量。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "均匀分布负载下的事务和性能模式测试，变更可能影响锁时间报告的一致性，导致性能模式数据变化。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-notrx-socket",
+      "reason": "无事务但使用性能模式，变更涉及锁时间计算改进，可能影响非事务环境下的锁性能监控。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-trx",
+      "reason": "事务和性能模式测试，代码变更修复了LOCK_TIME低估问题，可能影响选择率高的查询锁等待时间准确性。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-trx",
+      "reason": "Zipfian分布下的事务和性能模式，变更可能优化锁时间累积，影响高争用场景的性能数据。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-trx",
+      "reason": "Pareto分布和事务测试，代码变更确保性能模式及时更新锁时间，可能影响低选择率查询的锁性能。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-trx-socket",
+      "reason": "均匀分布和事务测试，变更涉及锁时间计算重构，可能影响精确锁等待时间报告和性能模式指标。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "包含更新操作和性能模式，代码变更改进锁时间累积，可能影响无索引更新场景的锁性能退化检测。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "更新操作和事务测试，变更可能增加锁时间计算开销，影响Pareto分布下的性能模式数据准确性。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "均匀分布更新测试，代码变更确保锁时间包含所有表锁，可能影响无索引更新的锁等待统计。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "Zipfian分布更新测试，变更可能优化性能模式更新频率，影响高争用更新的锁性能测量。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-upd_insdel1-notrx-socket",
+      "reason": "无事务的更新插入删除操作，代码变更涉及锁时间计算改进，可能影响混合操作的锁性能退化。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-upd_insdel1-trx-socket",
+      "reason": "事务中的更新插入删除测试，变更确保锁时间一致性，可能影响事务锁等待的准确性。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-upd_insdel1-notrx-socket",
+      "reason": "无事务的Zipfian分布混合操作，代码变更可能增加锁时间计算负载，影响性能模式数据。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-ins_only1000-notrx-socket",
+      "reason": "大量插入操作测试，变更涉及锁时间累积，可能影响插入锁等待的性能模式报告。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only100-trx-socket",
+      "reason": "事务中的插入操作，代码变更改进锁时间更新机制，可能影响插入性能的锁相关退化。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-ins_only1-trx",
+      "reason": "单次插入和事务测试，变更可能优化锁时间记录，影响低频率插入的锁性能。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-ins_only1-trx-socket",
+      "reason": "Pareto分布下单次插入事务，代码变更确保性能模式及时更新，可能影响锁时间准确性。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only1-trx-socket",
+      "reason": "均匀分布插入测试，变更涉及锁时间重构，可能增加计算开销，影响性能模式数据。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-ins_only100-trx",
+      "reason": "Zipfian分布多次插入事务，代码变更可能影响锁时间累积，导致性能模式指标变化。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-ins_only100-trx",
+      "reason": "Pareto分布插入事务测试，变更改进锁时间计算，可能影响高负载插入的锁性能。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only1000-trx-socket",
+      "reason": "大量插入事务测试，代码变更确保锁时间包含所有锁等待，可能影响性能模式准确性。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-ins_only1000-trx-socket",
+      "reason": "Zipfian分布大量插入事务，变更可能优化锁时间更新，影响高争用插入的性能退化检测。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-upd_noidx1-notrx-socket",
+      "reason": "无事务无索引更新测试，代码变更涉及锁时间改进，可能影响更新操作的锁等待统计。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-upd_noidx1-notrx-socket",
+      "reason": "均匀分布无索引更新，变更可能增加锁时间计算，影响性能模式数据一致性。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-upd_noidx1-notrx-socket",
+      "reason": "Zipfian分布无索引更新测试，代码变更确保锁时间准确性，可能影响高争用更新的性能。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "高选择率更新事务测试，变更涉及锁时间累积优化，可能影响事务锁性能退化。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "均匀分布高选择率更新事务，代码变更可能改进锁时间报告，影响性能模式指标和锁等待测量。"
+    }
+  ]
+}

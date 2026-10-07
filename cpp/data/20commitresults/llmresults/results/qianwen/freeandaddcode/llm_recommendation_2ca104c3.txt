@@ -1,0 +1,34 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "代码变更移除了QUICK_SELECT_I，直接影响了范围扫描（range scan）的实现。该测试用例涉及范围查询（s_ranges1），依赖于范围扫描优化器，因此最可能受到性能退化影响。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例同样执行范围扫描操作（s_ranges1），且使用pareto分布，数据访问模式较为复杂。由于QUICK_SELECT_I被移除并重构为RowIterator，其范围扫描路径可能受到影响。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布下的范围扫描测试，直接依赖于range_optimizer中的QUICK_RANGE_SELECT类，而该类在变更中被修改以继承TableRowIterator而非QUICK_SELECT_I，可能导致性能变化。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "涉及distinct范围查询，可能触发group_min_max或skip_scan等优化路径。变更中修改了QUICK_GROUP_MIN_MAX_SELECT和TRP_SKIP_SCAN相关逻辑，因此可能受影响。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下distinct范围查询，结合了统计分布与聚合优化路径。QUICK_GROUP_MIN_MAX_SELECT的构造函数已被修改，去除了examined_rows参数，可能影响此类查询的执行效率。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-ins_only1000-notrx-socket",
+      "reason": "虽然主要是写入操作，但读路径的重构可能间接影响执行计划选择和索引合并（index_merge）行为，特别是在高并发场景下对查询优化器稳定性有潜在影响。"
+    }
+  ]
+}

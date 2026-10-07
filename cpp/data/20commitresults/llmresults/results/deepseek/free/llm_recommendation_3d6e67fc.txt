@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "该测试用例涉及范围查询和事务处理，代码变更将TRP_INDEX_MERGE转换为原生AccessPath，可能影响索引合并优化器的性能，特别是在范围扫描和排序去重操作中。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "变更影响EXPLAIN和索引合并的可见性，此用例包含有序范围查询和索引合并场景，可能因新的AccessPath实现导致性能退化。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "读写混合负载和索引合并操作可能受变更影响，新的AccessPath结构可能引入额外开销，影响查询执行效率。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "涉及分布范围查询和索引合并，代码变更优化了子迭代器的计时和EXPLAIN输出，可能在高并发下暴露性能问题。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx",
+      "reason": "事务性读写和部分选择查询，索引合并的转换可能影响查询计划生成和执行路径，导致响应时间增加。"
+    }
+  ]
+}

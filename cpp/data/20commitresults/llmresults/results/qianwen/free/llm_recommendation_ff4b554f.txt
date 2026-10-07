@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx",
+      "reason": "该测试用例涉及范围扫描（range scan）和预编译语句，而代码变更的核心是将range optimizer从TABLE_READ_PLAN迁移到AccessPath。这种底层访问路径的变更可能影响范围扫描的性能表现，尤其是在复杂查询条件下。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "此测试用例使用有序范围扫描（ord_ranges1）和pareto分布，高度依赖范围优化器生成高效的执行计划。由于变更直接影响range optimizer返回AccessPath的方式，可能导致范围扫描策略选择发生变化，进而影响性能。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "该测试包含点查（p_sel1）和更新操作，虽然主要为索引查找，但其执行计划构建依赖于统一的访问路径抽象。AccessPath的引入可能影响JOIN优化器对访问方法的判断，间接影响点查与范围扫描之间的切换决策。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "聚合查询中的范围扫描性能直接受range optimizer输出结构的影响。AccessPath封装TRP可能导致额外的间接层开销，特别是在sum聚合场景下，执行引擎需频繁访问访问路径元数据，可能引入轻微性能退化。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-notrx-socket",
+      "reason": "写密集型负载中混合了读操作，其执行计划依赖准确的访问路径评估。AccessPath作为新抽象层，若在读写混合场景中未能完全兼容原有TRP行为，可能影响查询优化器的成本估算精度，导致次优计划选择。"
+    }
+  ]
+}

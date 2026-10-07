@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx",
+      "reason": "该测试用例涉及范围扫描和参数化查询，变更中TRP_RANGE的引入直接影响范围扫描的规划过程，可能导致执行计划选择变化或性能退化。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "有序范围扫描受TRP_RANGE和QUICK_RANGE_SELECT相关变更影响，特别是dbug_dump和add_keys_and_lengths等函数修改可能影响范围扫描性能评估。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "统计信息驱动的范围扫描依赖cost和row estimates，这些已从QUICK_SELECT_I迁移到TRP，可能改变访问路径选择行为。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-trx",
+      "reason": "读写混合负载对查询规划敏感，test_quick_select返回TRP而非quick对象的变化会影响INSERT/UPDATE语句的执行计划生成。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "聚合查询在范围扫描上的执行效率高度依赖准确的行数估算，而此变更是估算逻辑迁移的关键部分。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "数据分布不均的场景下，索引合并（index_merge）和ROR（Row Ordered Retrieval）访问方式的选择受TRP_INDEX_MERGE和TRP_ROR_INTERSECT变更直接影响。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "有序范围扫描与skip scan优化器路径相关，TRP_SKIP_SCAN类的make_quick和add_info_string变更可能影响此类查询性能。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "短范围扫描频繁使用range optimizer组件，其内部结构从QUICK到TRP的分离可能导致小范围查询开销增加。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx-socket",
+      "reason": "大结果集范围扫描受query execution plan中access path创建时机影响，CreateIteratorFromAccessPath中延迟创建iterator的设计可能引入额外开销。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "聚合+范围扫描组合场景对成本模型精度要求高，cost成员从QUICK_SELECT_I移出后可能影响JOIN顺序决策。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-notrx-socket",
+      "reason": "pareto分布更新操作涉及索引维护，其执行计划依赖group_min_max和index_merge的TRP实现，相关类的变更可能影响性能。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize100-trx",
+      "reason": "中等大小结果集查询对迭代器初始化延迟敏感，DynamicRangeIterator::Init受TRP-to-Quick转换影响，可能产生性能波动。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-upd_noidx1-trx-socket",
+      "reason": "无索引更新仍需评估扫描方式，explain_access_path.cc中的ExplainAccessPath变更会影响执行计划展示及内部路径选择。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-trx",
+      "reason": "低选择率更新依赖精确的成本估算，而cost估算字段已从QUICK_SELECT_I转移到TRP，可能影响是否选择索引扫描。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize100-trx",
+      "reason": "固定大小结果集查询受row count估计准确性影响，estimate_rowcount函数调用链因TRP变更可能发生性能变化。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "分布式范围扫描依赖multi-range read(MRR)优化，QUICK_INDEX_MERGE_SELECT的is_keys_used等方法变更可能影响MRR启用判断。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only1-trx-socket",
+      "reason": "仅插入负载虽不涉及扫描，但其执行计划构建仍经过QEP_TAB处理流程，access_path方法变更可能间接影响解析阶段耗时。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "有序范围扫描常触发skip_scan或group_min_max优化，TRP_GROUP_MIN_MAX::make_quick的变更直接影响此类访问路径性能。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "短范围+pareto分布最易暴露range optimizer边界问题，print_quick和trace_quick_description被重构后可能影响调试信息输出及内部状态判断。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-ins_only1000-notrx-socket",
+      "reason": "大批量插入后的查询可能触发统计信息变化，进而影响TRP生成策略，且create_table_access_path在records.cc中被修改。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "求和聚合在全表扫描与索引扫描间切换依赖准确的成本估算，而此变更将成本估算从执行对象剥离至规划对象。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "数据倾斜场景下，ROR（Row Ordered Retrieval）访问路径选择至关重要，TRP_ROR_UNION和TRP_ROR_INTERSECT的变更直接影响其可行性判断。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-upd_noidx1-notrx-socket",
+      "reason": "无索引更新仍需进行扫描方式选择，QUICK_SELECT_I不再持有index信息，可能导致错误的访问路径决策。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize100-notrx-socket",
+      "reason": "中等长度有序范围扫描是skip scan的主要应用场景之一，TRP_SKIP_SCAN::add_keys_and_lengths等变更可能影响键值处理效率。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize1000-trx",
+      "reason": "大结果集+pareto分布考验优化器稳定性，get_best_combination和test_if_skip_sort_order等函数调用TRP接口获取成本信息。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "中等选择率更新对执行计划敏感，can_switch_from_ref_to_range函数依赖TRP提供的信息来决定是否切换访问方式。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-notrx-socket",
+      "reason": "EXPLAIN查询直接受影响，因为变更明确指出'or not at all, if the query is an EXPLAIN query'，优化器不再创建iterator。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-trx",
+      "reason": "中等结果集查询常作为基准对比点，其执行计划生成过程中的任何微小变化都可能引起性能波动。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "低选择率更新依赖高效的索引访问，effective_index和adjust_access_methods函数通过TRP获取索引有效性信息。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize100-notrx",
+      "reason": "中等有序范围扫描结合pareto分布，是group_min_max和skip_scan优化的典型适用场景，相关TRP类变更影响显著。"
+    }
+  ]
+}

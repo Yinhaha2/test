@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "该测试用例涉及存储函数中的SELECT查询和索引使用，代码变更回滚了功能索引在存储函数中的优化，可能导致查询无法使用功能索引，增加全表扫描风险，性能退化显著。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx",
+      "reason": "变更影响JSON和生成列（GC）相关的索引优化，此测试用例包含生成列和复杂查询，回滚可能导致索引忽略，查询性能下降。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "涉及生成列和点查询，代码变更可能使功能索引在特定条件下失效，增加查询延迟和资源消耗。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "测试用例使用排序和范围查询，变更影响索引优化器行为，可能导致排序操作无法利用索引，性能退化。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-trx",
+      "reason": "包含事务和选择查询，回滚变更可能使存储函数中的索引使用退化，增加锁竞争和查询时间。"
+    }
+  ]
+}

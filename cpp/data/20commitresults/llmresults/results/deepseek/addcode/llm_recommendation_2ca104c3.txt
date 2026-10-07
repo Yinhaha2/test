@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "变更涉及ROR扫描优化，该测试用例使用范围扫描和去重操作，可能因QUICK_SELECT_I移除和RowIterator重构导致性能退化"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "ROR扫描代码变更直接影响去重范围查询，该用例使用Pareto分布和去重范围扫描，易受RowIterator实现变化影响"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize10-notrx-socket",
+      "reason": "变更包括ROR联合和交集扫描的初始化及读取函数，该用例涉及Zipfian分布的去重范围查询，性能敏感"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-notrx-socket",
+      "reason": "ROR扫描的Read和Init函数变更，该用例使用均匀分布的去重范围扫描，可能因迭代器重构引入额外开销"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "变更影响ROR合并扫描和行ID排序，该用例使用Pareto分布和大范围去重查询，退化风险高"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-dst_ranges1-notrx",
+      "reason": "ROR扫描的last_rowid操作变更，该用例涉及Zipfian分布的去重扫描，可能因接口调整导致性能下降"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-dst_ranges1-Rsize1000-notrx",
+      "reason": "变更包括ROR交集和联合的构造函数，该用例使用均匀分布和大范围去重，易受RowIterator转换影响"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "ROR扫描的push_quick_back和Init函数修改，该用例涉及Pareto分布的去重查询，可能因内存或迭代器初始化变慢"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "变更影响ROR扫描的行ID处理和读取逻辑，该用例使用Zipfian分布和中型范围去重，性能退化风险中等"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-dst_ranges1-notrx-socket",
+      "reason": "ROR扫描的init_ror_merged_scan函数变更，该用例涉及均匀分布的去重操作，可能因处理器重构增加延迟"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-dst_ranges1-notrx-socket",
+      "reason": "变更包括ROR联合扫描的Read函数，该用例使用Pareto分布的去重查询，易受迭代器性能变化影响"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "ROR扫描的last_rowid和位置处理修改，该用例涉及Zipfian分布和大范围去重，可能因行ID操作变慢"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "变更影响ROR交集扫描的初始化和读取，该用例使用均匀分布和中型范围去重，退化风险因代码重构增加"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "ROR扫描的make_quick函数在计划层变更，该用例涉及Pareto分布和大范围去重，可能因TRP到RowIterator转换引入开销"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-dst_ranges1-Rsize10-notrx",
+      "reason": "变更包括ROR扫描的键部分处理和范围迭代，该用例使用Zipfian分布和小范围去重，性能敏感"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-dst_ranges1-Rsize10-notrx-socket",
+      "reason": "ROR扫描的QR遍历上下文变更，该用例涉及均匀分布和小范围去重，可能因序列处理逻辑调整导致退化"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-dst_ranges1-Rsize10-notrx-socket",
+      "reason": "变更影响ROR扫描的位图设置和列处理，该用例使用Pareto分布和小范围去重，易受内存访问模式变化影响"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-dst_ranges1-notrx-socket",
+      "reason": "ROR扫描的合并扫描初始化修改，该用例涉及Zipfian分布的去重查询，可能因多扫描协调变慢"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-dst_ranges1-Rsize10-notrx",
+      "reason": "变更包括ROR扫描的文件处理和锁机制，该用例使用均匀分布和小范围去重，可能因处理器克隆或外部锁引入延迟"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-dst_ranges1-Rsize100-notrx",
+      "reason": "ROR扫描的临时表和位置保存变更，该用例涉及Pareto分布和中型范围去重，退化风险因行位置操作调整"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-dst_ranges1-Rsize100-notrx",
+      "reason": "变更影响ROR扫描的索引初始化和键读取，该用例使用Zipfian分布和中型范围去重，可能因索引访问路径变化性能下降"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "ROR扫描的MRR标志和缓冲区处理修改，该用例涉及均匀分布和大范围去重，易受多范围读取优化影响"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-dst_ranges1-Rsize1000-notrx",
+      "reason": "变更包括ROR扫描的排序和去重逻辑，该用例使用Pareto分布和大范围去重，可能因RowIterator排序开销增加"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-dst_ranges1-Rsize1000-notrx",
+      "reason": "ROR扫描的子查询和条件处理变更，该用例涉及Zipfian分布和大范围去重，退化风险因表达式评估调整"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-dst_ranges1-notrx",
+      "reason": "变更影响ROR扫描的字段使用和键部分映射，该用例使用均匀分布的去重查询，可能因位图操作变慢"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-dst_ranges1-notrx",
+      "reason": "ROR扫描的处理器初始化和结束处理修改，该用例涉及Pareto分布的去重操作，易受文件句柄管理变化影响"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-dst_ranges1-Rsize10-notrx-socket",
+      "reason": "变更包括ROR扫描的记录缓冲和IO缓存，该用例使用Zipfian分布和小范围去重，可能因缓存策略调整性能退化"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-dst_ranges1-Rsize100-notrx",
+      "reason": "ROR扫描的键比较和范围序列处理变更，该用例涉及均匀分布和中型范围去重，退化风险因比较逻辑重构"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-dst_ranges1-Rsize10-notrx",
+      "reason": "变更影响ROR扫描的统计信息和成本估算，该用例使用Pareto分布和小范围去重，可能因计划选择变化导致性能不稳定"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "ROR扫描的调试和跟踪功能修改，该用例涉及Zipfian分布和大范围去重，虽影响较小但可能在详细日志下显性能差异"
+    }
+  ]
+}

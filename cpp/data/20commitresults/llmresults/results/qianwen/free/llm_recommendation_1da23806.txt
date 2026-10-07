@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "该变更涉及将INDEX_RANGE_SCAN重命名为TRP_WRAPPER，主要影响范围扫描相关的执行路径。此测试用例包含ps（prepared statement）和sum_ranges1操作，高度依赖范围扫描性能，因此最可能受到访问路径类型变更的影响。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例使用pareto分布、prepared statement和s_ranges1（选择性范围查询），直接依赖索引范围扫描的执行效率。由于代码变更修改了范围扫描的访问路径类型名称及处理逻辑，可能影响其执行计划生成和迭代器创建性能。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例涉及有序范围扫描（ord_ranges1）和prepared statement，其查询执行路径会经过被修改的TRP_WRAPPER逻辑。变更影响CreateIteratorFromAccessPath等关键函数，可能导致范围扫描迭代器创建开销变化。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "虽然为读写混合负载，但使用了prepared statement和低选择率谓词（p_sel1），其查询部分会触发范围扫描。变更影响ShouldEnableBatchMode中对TRP_WRAPPER的判断，可能影响批处理模式启用决策，进而影响性能。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例使用zipfian分布和dst_ranges1（高区分度范围查询），典型地使用索引范围扫描。由于变更修改了ExplainAccessPath中对TRP_WRAPPER的信息输出逻辑，可能间接反映在执行路径构造上，存在性能退化风险。"
+    }
+  ]
+}

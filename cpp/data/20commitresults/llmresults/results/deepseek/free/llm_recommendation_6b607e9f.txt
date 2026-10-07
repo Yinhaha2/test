@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例涉及范围查询和排序操作，可能触发ROR_UNION访问路径，变更将TRP_ROR_UNION转换为原生AccessPath，可能影响查询优化器选择和迭代器性能，导致性能退化。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "Pareto分布和范围排序查询易使用ROR扫描，变更影响ROR_UNION的构建和执行路径，可能引入额外开销或优化器决策变化，增加性能风险。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "Zipfian分布和范围扫描可能依赖ROR_UNION进行行ID去重，代码变更涉及迭代器创建和路径解释，可能影响查询执行效率。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "读写混合负载下，索引合并和范围优化频繁，ROR_UNION转换可能影响更新和扫描操作的性能，尤其在非事务模式下。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx-socket",
+      "reason": "均匀分布和大范围查询易触发ROR优化，变更涉及范围优化器核心函数，可能在高并发事务中引起性能波动。"
+    }
+  ]
+}

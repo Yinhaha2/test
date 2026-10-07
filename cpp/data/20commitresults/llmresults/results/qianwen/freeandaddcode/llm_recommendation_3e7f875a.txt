@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-trx",
+      "reason": "该变更修改了LOCK_TIME的计算方式，使其更准确地反映锁等待时间。此测试用例涉及读写事务和预处理语句，会频繁产生锁等待，因此最可能受到LOCK_TIME统计变更的影响，且性能退化风险最高。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-trx",
+      "reason": "该测试用例为只读事务但使用预处理语句，仍可能涉及共享锁等待。由于变更影响了所有语句的LOCK_TIME统计，且该测试用例依赖性能模式监控，因此受影响程度较高。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-trx",
+      "reason": "与zipfian分布类似，pareto分布也具有热点数据访问特征，容易产生锁竞争。该测试用例使用预处理语句和事务，其锁等待时间统计将受到本次变更直接影响。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx",
+      "reason": "均匀分布的读写事务测试用例，虽然热点不明显，但仍会产生锁等待。由于变更重构了锁时间统计机制，所有使用预处理语句的事务型负载都可能受到影响。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-trx",
+      "reason": "只读事务但使用pareto分布，可能存在热点数据的共享锁等待。由于变更影响了性能模式和慢查询日志的一致性，该监控相关的测试用例受影响程度中等。"
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "涉及范围扫描和行ID排序的查询，变更直接影响ROR_UNION访问路径的实现，可能影响性能"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "包含有序范围扫描，ROR_UNION转换可能改变行ID排序和合并逻辑，导致性能退化"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "涉及分布式范围扫描，ROR_UNION作为原生AccessPath可能影响多范围扫描的合并效率"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "包含范围扫描和聚合操作，ROR_UNION变更可能影响扫描迭代器的性能"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "大范围分布式扫描，ROR_UNION实现变更可能引入额外开销"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "有序范围扫描，ROR_UNION转换可能影响行ID排序和查询优化器选择"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "涉及选择性范围扫描，ROR_UNION作为AccessPath可能改变扫描计划生成"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "Zipfian分布的范围扫描，ROR_UNION变更可能影响非均匀数据访问性能"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "大范围扫描，ROR_UNION实现可能引入新的迭代器开销"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "范围扫描和聚合，ROR_UNION转换可能影响多子扫描的合并性能"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "Zipfian分布的聚合扫描，ROR_UNION变更可能影响复杂查询优化"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize100-notrx-socket",
+      "reason": "中等范围有序扫描，ROR_UNION作为原生路径可能改变执行计划"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-notrx-socket",
+      "reason": "大范围扫描，ROR_UNION实现变更可能影响扫描效率和资源使用"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "Pareto分布的范围扫描，ROR_UNION转换可能影响非均匀访问模式"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize10-notrx-socket",
+      "reason": "Zipfian分布式范围扫描，ROR_UNION变更可能影响多范围合并逻辑"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize100-notrx-socket",
+      "reason": "中等范围扫描，ROR_UNION作为AccessPath可能引入性能波动"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize1000-trx",
+      "reason": "事务中的大范围扫描，ROR_UNION实现变更可能影响并发性能"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx",
+      "reason": "Zipfian分布的事务扫描，ROR_UNION转换可能影响事务处理效率"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "大范围聚合扫描，ROR_UNION变更可能影响数据合并和计算性能"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "Pareto分布的聚合扫描，ROR_UNION作为原生路径可能改变执行流程"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "Zipfian大范围扫描，ROR_UNION实现可能影响非均匀数据访问"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "大范围有序扫描，ROR_UNION转换可能影响排序和合并性能"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "Pareto分布的有序扫描，ROR_UNION变更可能引入额外开销"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "Zipfian聚合扫描，ROR_UNION作为AccessPath可能影响查询优化"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "中等分布式范围扫描，ROR_UNION实现可能改变多扫描合并逻辑"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "Pareto分布式扫描，ROR_UNION转换可能影响非均匀数据合并"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "Zipfian分布式扫描，ROR_UNION变更可能影响复杂访问模式"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "大范围选择性扫描，ROR_UNION作为原生路径可能引入性能风险"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize100-notrx-socket",
+      "reason": "中等选择性范围扫描，ROR_UNION实现可能影响扫描计划生成"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize100-notrx-socket",
+      "reason": "Zipfian中等范围扫描，ROR_UNION转换可能影响非均匀查询性能"
+    }
+  ]
+}

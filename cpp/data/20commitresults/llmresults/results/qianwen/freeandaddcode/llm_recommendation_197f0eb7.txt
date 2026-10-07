@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "代码变更中将TRP_RANGE转换为AccessPath，直接影响范围扫描的执行路径。该测试用例涉及范围扫描(s_ranges1)和大结果集(Rsize1000)，且为只读负载，最可能因访问路径重构而产生性能变化。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "与排名第一的测试用例类似，同样是范围扫描查询，但数据分布为均匀分布(uniform)。由于变更影响了范围扫描的实现方式，这类涉及大范围扫描的只读查询最可能受到影响。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-trx",
+      "reason": "虽然主要是写操作，但由于涉及范围条件(p_sel1)和无索引更新(upd_noidx1)，其查询优化部分会受到TRP_RANGE到AccessPath转换的影响，特别是在事务环境下(trx)。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "帕累托分布(pareto)下的范围扫描查询，与zipfian分布类似但访问模式不同。由于变更影响了范围扫描的底层实现，这种大范围扫描的只读查询可能表现出不同的性能特征。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "涉及分布式范围扫描(dst_ranges1)的小结果集查询。虽然结果集较小(Rsize10)，但由于变更影响了范围扫描的执行计划生成，即使是小范围查询也可能受到影响。"
+    }
+  ]
+}

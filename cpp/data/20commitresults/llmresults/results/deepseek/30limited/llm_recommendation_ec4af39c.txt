@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "涉及存储过程和用户变量查询，变更影响GC替换逻辑，可能导致索引使用变化和性能退化"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-trx-socket",
+      "reason": "包含存储过程执行和范围查询，GC替换优化可能改变执行计划"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-trx",
+      "reason": "事务性读取测试，GC替换逻辑变更可能影响查询优化器决策"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-upd_noidx1-trx-socket",
+      "reason": "混合读写场景，GC替换变更可能影响WHERE条件处理效率"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx-socket",
+      "reason": "大范围查询，GC替换逻辑优化可能显著改变索引使用"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-trx",
+      "reason": "中等范围查询，const-for-execution变更直接影响查询优化"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize10-trx",
+      "reason": "小范围查询，GC替换逻辑变更可能导致执行计划不稳定"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize10-trx-socket",
+      "reason": "Socket连接下小范围查询，GC优化变更可能引入性能波动"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-notrx-socket",
+      "reason": "无事务大范围查询，GC替换逻辑直接影响查询性能"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-notrx",
+      "reason": "无事务中等范围查询，const-for-execution变更可能降低优化效果"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize10-notrx-socket",
+      "reason": "无事务小范围查询，GC替换逻辑变更可能导致索引误用"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-notrx",
+      "reason": "无事务大范围扫描，GC替换优化变更可能增加全表扫描风险"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-notrx-socket",
+      "reason": "Socket连接无事务查询，GC逻辑变更可能影响查询响应时间"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize10-notrx",
+      "reason": "无事务精确查询，const-for-execution处理变更可能降低查询效率"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "分布范围查询，GC替换逻辑变更可能影响数据分布处理性能"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize100-notrx",
+      "reason": "中等分布范围查询，GC优化变更可能导致执行计划退化"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "小分布范围查询，const-for-execution处理影响查询优化准确性"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-notrx-socket",
+      "reason": "Socket连接分布查询，GC替换逻辑变更可能引入性能瓶颈"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "Socket大范围分布查询，GC优化变更可能显著影响吞吐量"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "Socket中等范围分布查询，GC逻辑变更可能导致响应时间增加"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize10-notrx-socket",
+      "reason": "Socket小范围分布查询，const-for-execution处理影响查询稳定性"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "聚合范围查询，GC替换逻辑变更可能影响聚合计算性能"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize100-notrx",
+      "reason": "中等聚合查询，GC优化变更可能导致聚合效率下降"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize10-notrx",
+      "reason": "小聚合查询，const-for-execution处理影响查询优化效果"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "Socket聚合查询，GC替换逻辑变更可能引入计算延迟"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "Socket大聚合查询，GC优化变更可能显著影响聚合性能"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize100-notrx-socket",
+      "reason": "Socket中等聚合查询，GC逻辑变更可能导致资源消耗增加"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize10-notrx-socket",
+      "reason": "Socket小聚合查询，const-for-execution处理影响查询精确性"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "Socket大范围扫描查询，GC替换逻辑变更可能影响扫描效率"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize100-notrx-socket",
+      "reason": "Socket中等范围扫描，GC优化变更可能导致扫描性能退化"
+    }
+  ]
+}

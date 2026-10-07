@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-notrx-socket",
+      "reason": "代码变更涉及范围扫描（range scan）和索引优化器的重构，特别是QUICK_SELECT_I的移除以及RowIterator的直接使用。该测试用例包含ps（prepared statement）、sum聚合操作和范围查询，高度依赖于范围扫描性能，因此最可能受到此变更影响。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例执行带sum聚合的范围扫描操作，且数据分布为uniform，与group_min_max和range_scan相关代码路径紧密关联，而这些模块中的QUICK_GROUP_MIN_MAX_SELECT继承关系已被修改，可能导致性能变化。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下带有选择性范围扫描的只读工作负载，直接利用索引进行行检索，受rowid_ordered_retrieval和ROR（Row Ordered Retrieval）扫描逻辑变更的影响较大，尤其是QUICK_ROR_UNION_SELECT和QUICK_ROR_INTERSECT_SELECT的初始化和读取函数被修改。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "有序范围扫描结合zipfian数据分布，典型地触发索引范围访问路径，其执行计划生成依赖TRP（Table Read Plan）到AccessPath的转换，而explain_access_path.cc中关于索引范围扫描的说明已更新，暗示了访问路径表示的变化，可能影响性能分析和执行效率。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "distinct范围扫描操作会涉及去重和索引扫描优化，与range_optimizer中skip_scan、index_merge等组件有关，这些部分的构造函数和make_quick方法均被修改，存在潜在性能退化风险。"
+    }
+  ]
+}

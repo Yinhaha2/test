@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-Prepare_10M_8tab-InnoDB",
+      "reason": "代码变更修复了预编译语句在第二次执行时可能失败的问题，特别是涉及GROUP BY WITH ROLLUP或窗口函数的情况。此测试用例直接测试预编译语句，可能因变更影响Item_cache对象的创建和销毁逻辑，导致性能退化或执行失败。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-Prepare_10Mx8tab-InnoDB",
+      "reason": "变更涉及预编译语句的ROLLUP解析和比较器刷新，此测试用例针对预编译语句和大规模数据，可能因set_cmp_func()调用位置的改变而影响性能，尤其是在重复执行时。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "变更影响GROUP BY WITH ROLLUP功能，此测试用例包含聚合函数和潜在ROLLUP操作，可能因比较器逻辑调整导致查询执行效率变化，增加解析开销。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "涉及比较函数和类型转换的优化，此测试用例使用zipfian分布和点查询，可能因cache_converted_constant函数的修改影响常量缓存性能，导致轻微性能退化。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "变更与ROLLUP解析相关，此测试用例包含排序和范围查询，可能因refresh_comparators_after_rollup的引入增加额外处理步骤，影响查询响应时间。"
+    }
+  ]
+}

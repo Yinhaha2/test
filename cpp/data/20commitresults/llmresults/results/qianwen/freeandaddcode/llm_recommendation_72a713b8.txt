@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "该提交回滚了关于函数索引在存储函数内被忽略的修复，影响了函数索引（如CONCAT）的使用。测试用例涉及复杂查询条件和聚合操作，可能依赖函数索引进行高效执行，因此性能退化风险最高。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "此测试用例使用参数化查询和范围扫描，若查询条件涉及表达式或函数索引（如JSON_EXTRACT或字符串拼接），则可能因无法有效利用函数索引而导致性能下降。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "虽然主要为更新操作，但如果其查询部分包含基于函数索引的WHERE条件（例如通过CONCAT构造的虚拟列索引），则由于优化器可能不再识别这些索引，导致全表扫描，从而引发性能退化。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "有序范围查询对索引效率高度敏感。如果查询谓词涉及功能性索引（如虚拟列上的索引），此次变更可能导致索引失效，增加I/O开销和响应时间。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "distinct范围查询需要高效的索引访问路径。若底层查询依赖函数索引去重或过滤，本次回滚可能导致执行计划退化为更昂贵的临时表+排序方式，影响性能。"
+    }
+  ]
+}

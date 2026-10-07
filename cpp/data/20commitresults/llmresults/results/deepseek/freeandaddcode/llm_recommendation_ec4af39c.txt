@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "该测试用例涉及存储过程和参数化查询，代码变更修复了存储函数中功能索引被忽略的问题，可能影响查询优化器对索引的使用，导致性能退化。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-p_sel1-notrx",
+      "reason": "测试用例包含参数化查询和选择操作，代码变更优化了生成列替换逻辑，可能影响查询计划生成和索引选择，增加性能风险。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "涉及参数化查询和事务处理，代码变更影响表达式替换，可能改变索引使用策略，导致读写操作性能波动。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "测试用例使用参数化查询和聚合函数，代码变更可能影响生成列在聚合查询中的优化，增加执行时间。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "结合参数化查询和更新操作，代码变更可能干扰更新语句的索引使用，导致并发性能下降。"
+    }
+  ]
+}

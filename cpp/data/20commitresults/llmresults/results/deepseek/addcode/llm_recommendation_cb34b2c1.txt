@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "涉及CTE和临时表操作，变更影响临时表引用计数管理，可能在高并发读写场景下导致性能退化"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "CTE查询中的排序范围操作依赖临时表，变更可能影响临时表创建和克隆效率"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "事务中的CTE查询可能频繁使用临时表，变更影响临时表生命周期管理，增加开销"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "Pareto分布查询涉及CTE和排序，变更可能导致临时表引用错误，引发性能波动"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "CTE在分布范围查询中可能使用临时表，变更影响临时表释放和重用逻辑"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ins_only1000-notrx-socket",
+      "reason": "插入操作可能触发CTE临时表创建，变更增加临时表管理开销，影响写入性能"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-upd_noidx1-notrx-socket",
+      "reason": "更新操作涉及CTE时可能使用临时表，变更影响临时表引用清理，导致性能下降"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx",
+      "reason": "事务中CTE查询的选择操作依赖临时表，变更可能引入额外锁竞争和资源消耗"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "高选择性的CTE查询频繁使用临时表，变更影响临时表克隆和共享机制"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "CTE在聚合查询中可能物化临时表，变更影响临时表计数管理，增加计算延迟"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "分布查询中的CTE操作依赖临时表，变更可能导致临时表重建开销"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-notrx",
+      "reason": "CTE查询涉及结果集大小变化，变更影响临时表引用处理，可能引起性能不稳定"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-notrx-socket",
+      "reason": "Pareto分布下的读写混合操作可能使用CTE，变更增加临时表管理复杂性"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-trx-socket",
+      "reason": "事务中CTE查询可能频繁创建临时表，变更影响临时表释放逻辑，增加资源争用"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "排序范围查询中的CTE操作依赖临时表，变更可能影响临时表克隆性能"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-p_sel10-upd_noidx1-trx-socket",
+      "reason": "更新和选择操作结合CTE，变更影响临时表引用计数，可能导致锁等待增加"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-p_sel3-upd_noidx1-trx-socket",
+      "reason": "Zipfian分布下的CTE查询可能频繁使用临时表，变更引入额外开销"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-upd_noidx1-notrx",
+      "reason": "更新操作可能触发CTE临时表操作，变更影响临时表生命周期，增加延迟"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "事务中CTE查询可能涉及临时表共享，变更影响引用管理，导致性能退化"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-Rsize1000-trx",
+      "reason": "大结果集CTE查询在事务中可能使用临时表，变更增加临时表处理开销"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-upd_noidx1-trx-socket",
+      "reason": "CTE在更新查询中可能物化临时表，变更影响临时表引用清理效率"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-p_sel1-notrx",
+      "reason": "Pareto分布下的CTE选择操作依赖临时表，变更可能引起临时表管理问题"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "高选择性更新查询中的CTE操作，变更影响临时表克隆和引用机制"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-upd_noidx1-notrx",
+      "reason": "Zipfian分布更新可能使用CTE临时表，变更增加临时表释放开销"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "复杂CTE查询涉及选择和更新，变更影响临时表共享逻辑，可能降低吞吐量"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-upd_noidx1-notrx-socket",
+      "reason": "CTE在更新查询中可能使用临时表，变更影响临时表计数管理，增加响应时间"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "Zipfian分布的范围扫描查询可能依赖CTE临时表，变更引入性能风险"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only100-notrx-socket",
+      "reason": "插入操作中的CTE可能使用临时表，变更影响临时表创建和引用处理"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-notrx-socket",
+      "reason": "Pareto分布下的CTE查询频繁使用临时表，变更增加管理开销"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-trx",
+      "reason": "事务中CTE选择操作可能物化临时表，变更影响临时表引用计数，导致性能波动"
+    }
+  ]
+}

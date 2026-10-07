@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-notrx-socket",
+      "reason": "代码变更移除了TABLE_READ_PLAN结构体及其相关引用，该测试用例涉及范围扫描(sum_ranges)和准备语句(ps)，其执行计划生成和范围优化器路径选择直接受到影响，可能导致范围扫描性能退化。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "变更涉及range_optimizer.cc中的get_best_disjunct_quick等核心范围选择函数，该测试用例使用准备语句和特定范围大小(Rsize1000)，其索引范围扫描的访问路径选择逻辑可能受到影响，存在性能退化风险。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "更新操作依赖于准确的访问路径选择，代码变更修改了records.cc中create_table_access_path等函数，影响表访问路径创建，结合准备语句和事务，此测试用例的更新性能可能受影响。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例涉及有序范围扫描(ord_ranges)和准备语句，其执行计划依赖于range_optimizer和join_optimizer中被修改的访问路径生成逻辑，特别是ExplainAccessPath的变更可能间接影响查询优化决策。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only1000-trx-socket",
+      "reason": "虽然主要为插入操作，但其使用准备语句和事务，且sql_delete.cc和sql_update.cc中的相关函数被修改，这些文件也处理部分DML的执行路径，可能间接影响整体DML性能表现。"
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例涉及范围查询和索引跳过扫描（skip scan）的组合，而代码变更正是针对TRP_SKIP_INDEX_SCAN的访问路径重构，可能直接影响其执行计划生成与性能表现。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下大结果集的范围扫描结合skip scan提示，是skip scan优化器路径的主要应用场景，本次将TRP_SKIP_SCAN转换为原生AccessPath会影响其迭代器创建逻辑。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布数据上的大范围查询依赖高效的索引访问方式，skip scan路径的重构可能导致执行效率变化，尤其是在EXPLAIN FORMAT=tree输出结构改变的情况下。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-notrx",
+      "reason": "聚合类查询在非事务环境下使用skip scan时，其执行路径受IndexSkipScanParameters参数传递机制影响，代码中新增了param结构体指针传递，可能影响性能。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "pareto分布下的聚合范围查询高度依赖索引扫描效率，skip scan作为潜在执行策略，其从TRP到AccessPath的转换会直接影响执行路径选择和成本估算。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "大规模均匀分布数据的sum操作若命中复合索引前缀匹配场景，可能触发skip scan；此次重构改变了访问路径构造方式，可能引起执行计划变动。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-notrx-socket",
+      "reason": "目标值分布稀疏的查询更易触发skip scan优化，且变更涉及explain_access_path.cc中的打印逻辑，此类测试对EXPLAIN输出敏感。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "稀疏结果集配合高偏斜数据分布，是skip scan典型用例，代码中ExplainIndexSkipScanAccessPath函数修改会影响该类查询的可观察行为。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "虽然uniform分布较均衡，但dst_ranges表示低频访问模式，可能激活skip scan路径，且变更包含trace_basic_info_index_skip_scan等调试信息输出调整。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx",
+      "reason": "大结果集事务性读取可能因skip scan路径变更导致锁持有时间或行检索效率变化，尤其当优化器选择新的AccessPath结构时。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize1000-trx",
+      "reason": "pareto分布+大结果集+事务环境，这类负载对索引访问效率极为敏感，skip scan路径的重构可能带来显著性能波动。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx-socket",
+      "reason": "事务环境中大量行读取依赖高效索引遍历，skip scan作为替代index range scan的选项，其底层实现变更会影响整体吞吐。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "有序范围扫描结合zipfian分布常用于模拟热点数据访问，skip scan可能被用于避免全索引扫描，其路径重构会影响执行效率。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize100-notrx-socket",
+      "reason": "有序范围查询在偏态数据上可能利用skip scan跳过无效区间，本次变更涉及get_best_skip_scan函数逻辑，直接影响候选路径评估。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "大结果集有序范围扫描在复合索引上可能启用skip scan，而CreateIteratorFromAccessPath中新增INDEX_SKIP_SCAN分支会影响实际迭代器构建性能。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "尽管是写负载，但ps-p_sel1表明有高频点查，若更新涉及索引维护，则skip scan路径的元数据处理（如add_keys_and_lengths）可能间接影响性能。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-trx",
+      "reason": "pareto分布下高选择率点查可能触发索引优化，skip scan相关结构的内存分配和释放（如param分离）可能影响并发性能。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "无索引更新虽不直接使用skip scan，但查询部分仍可能涉及读操作，且skip scan路径变更会影响整体执行计划稳定性。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-p_sel10-reconnect-trx-socket",
+      "reason": "中等选择率查询配合连接重用，频繁解析执行计划，而skip scan路径现在以AccessPath形式存在，可能增加计划缓存复杂度。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-p_sel10-reconnect-trx",
+      "reason": "reconnect场景下每次重新准备语句，skip scan路径的构造开销（如NewIterator<QUICK_SKIP_SCAN_SELECT>）会被反复触发，影响响应时间。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-p_sel10-reconnect-trx-socket",
+      "reason": "均匀分布中等选择率查询在多次连接中重复执行，skip scan路径的初始化成本（如param堆分配）可能累积成可观延迟。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-notrx",
+      "reason": "只读非事务查询最可能采用skip scan优化，且变更引入了更详细的FORMAT=tree输出，此测试可能暴露新旧路径差异。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-notrx",
+      "reason": "pareto分布下非事务只读负载是skip scan主要受益者，其执行路径由get_best_skip_scan决定，该函数所在文件已被修改。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-notrx-socket",
+      "reason": "即使uniform分布，某些复合条件也可能触发skip scan，且ExplainAccessPath函数扩展会影响其执行计划展示一致性。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-trx-socket",
+      "reason": "事务型只读查询若包含IN+范围条件组合，可能激活skip scan，而其now通过AccessPath统一管理，上下文切换开销可能变化。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-trx",
+      "reason": "事务环境下pareto查询若使用hint强制skip scan（如/*+ SKIP_SCAN */），则直接受CreateIteratorFromAccessPath中新增case影响。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-trx-socket",
+      "reason": "事务中uniform范围查询若被优化器选中skip scan路径，则其迭代器构造现走新AccessPath流程，可能引入额外间接调用开销。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-trx",
+      "reason": "读写混合负载中读部分可能使用skip scan加速WHERE处理，而write路径不受影响，整体性能可能因读提速而改善或因锁竞争加剧而退化。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-trx-socket",
+      "reason": "pareto分布下混合负载的查询阶段可能受益于skip scan优化，但更新操作会干扰索引结构，需验证skip scan在脏页环境下的稳定性。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "uniform混合负载中skip scan可能用于加速读操作，但由于频繁写入导致B+树分裂，skip scan的跳跃效率可能下降，需关注性能回归风险。"
+    }
+  ]
+}

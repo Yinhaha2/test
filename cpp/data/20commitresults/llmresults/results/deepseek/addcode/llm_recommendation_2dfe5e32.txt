@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "变更涉及get_exact_record_count函数，该函数用于精确行数统计，可能影响SUM查询的性能"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-sum_ranges1-Rsize100-notrx",
+      "reason": "get_exact_record_count变更可能影响范围查询中的聚合操作性能"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "SUM范围查询依赖行数统计，get_exact_record_count变更可能导致性能退化"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-sum_ranges1-notrx",
+      "reason": "变更影响聚合查询的行数计算，可能对非均匀分布数据的SUM操作产生性能影响"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "大范围SUM查询对行数统计敏感，get_exact_record_count变更可能引入性能开销"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-sum_ranges1-Rsize1000-notrx",
+      "reason": "帕累托分布下的SUM查询可能因行数统计变更而出现性能波动"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "Zipfian分布的大范围SUM查询对迭代器性能敏感，行数统计变更可能影响执行效率"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-sum_ranges1-Rsize10-notrx-socket",
+      "reason": "小范围SUM查询可能因行数统计优化失效而出现性能退化"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-sum_ranges1-Rsize100-notrx-socket",
+      "reason": "帕累托分布的中等范围SUM查询对迭代器移动后的行数计算敏感"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-sum_ranges1-Rsize100-notrx-socket",
+      "reason": "Zipfian分布的中等范围SUM查询可能因行数统计变更而产生性能影响"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-sum_ranges1-notrx-socket",
+      "reason": "全表SUM查询依赖精确行数统计，get_exact_record_count变更可能导致性能下降"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-sum_ranges1-notrx-socket",
+      "reason": "帕累托分布的全表SUM查询对迭代器性能敏感，行数统计变更可能引入开销"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-sum_ranges1-Rsize10-notrx",
+      "reason": "小范围Zipfian分布SUM查询可能因行数统计优化调整而性能波动"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize10-notrx",
+      "reason": "小范围SUM查询在均匀分布下可能因行数统计变更而性能退化"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize10-notrx-socket",
+      "reason": "帕累托分布的小范围SUM查询对迭代器移动后的行数计算敏感"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-notrx-socket",
+      "reason": "Zipfian分布的全表SUM查询可能因行数统计变更而性能下降"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize100-notrx-socket",
+      "reason": "中等范围SUM查询在均匀分布下对行数统计性能敏感"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize100-notrx",
+      "reason": "帕累托分布的中等范围SUM查询可能因迭代器移动而性能波动"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize100-notrx",
+      "reason": "Zipfian分布的中等范围SUM查询对行数统计变更敏感"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-sum_ranges1-Rsize1000-notrx",
+      "reason": "大范围SUM查询在均匀分布下可能因行数统计优化失效而性能退化"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-sum_ranges1-Rsize10-notrx-socket",
+      "reason": "帕累托分布的小范围SUM查询对迭代器性能敏感"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-sum_ranges1-Rsize100-notrx",
+      "reason": "Zipfian分布的中等范围SUM查询可能因行数统计变更而性能波动"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx",
+      "reason": "全表SUM查询在均匀分布下对get_exact_record_count变更敏感"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-notrx",
+      "reason": "帕累托分布的全表SUM查询可能因迭代器移动而性能下降"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize10-notrx-socket",
+      "reason": "Zipfian分布的小范围SUM查询对行数统计性能敏感"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-sum_ranges1-Rsize10-notrx",
+      "reason": "小范围SUM查询在均匀分布下可能因行数统计变更而性能退化"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-sum_ranges1-Rsize100-notrx",
+      "reason": "帕累托分布的中等范围SUM查询对迭代器移动后的行数计算敏感"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "Zipfian分布的大范围SUM查询可能因行数统计变更而性能波动"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "大范围SUM查询在均匀分布下对get_exact_record_count性能敏感"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "帕累托分布的大范围SUM查询可能因迭代器移动而性能下降"
+    }
+  ]
+}

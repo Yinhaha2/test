@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "代码变更涉及索引跳过扫描（Index Skip Scan）的执行路径重构和EXPLAIN输出优化，该测试用例使用ps提示并包含范围查询（s_ranges1），很可能触发Skip Scan访问路径，因此性能可能受到影响。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例同样包含ps提示和s_ranges1范围查询，与Skip Scan优化逻辑高度相关，且pareto分布可能导致不均匀的索引访问模式，对Skip Scan性能影响敏感。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "uniform数据分布下使用ps提示和s_ranges1，是典型的Skip Scan适用场景，代码中对AccessPath的重构可能改变其执行计划生成方式，影响性能。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-notrx",
+      "reason": "sum_ranges1操作可能涉及多值等值条件与范围扫描结合，正是Skip Scan的典型应用场景，执行路径改为原生AccessPath后可能影响其执行效率。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "pareto分布下的sum_ranges1查询可能利用Skip Scan进行高效索引遍历，执行路径变更可能导致成本估算或迭代器创建行为变化，进而影响性能。"
+    }
+  ]
+}

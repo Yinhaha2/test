@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例涉及索引合并扫描（index_merge），而代码变更将TRP_INDEX_MERGE转换为原生AccessPath，直接影响其执行计划生成和性能表现。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "使用了索引合并访问路径，在EXPLAIN ANALYZE中会暴露子迭代器，变更影响查询执行树结构及性能分析输出。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "涉及多索引范围扫描的合并操作，TRP_INDEX_MERGE重构后会影响实际执行路径与成本估算。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-notrx-socket",
+      "reason": "包含复杂条件下的索引合并查询，AccessPath模型变更可能导致执行计划变化和性能退化。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "依赖index_merge进行多个范围条件合并，AccessPath重构可能改变迭代器行为和执行效率。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "涉及多个索引扫描结果的合并去重，Sort-deduplicate by row ID在新AccessPath下行为可能变化。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "DISTINCT结合索引合并查询，新的AccessPath结构可能影响去重逻辑和性能。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "DISTINCT + 多索引扫描场景，index_merge作为AccessPath的一部分，其重构会影响整体执行流程。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "类似上述DISTINCT场景，AccessPath变更可能导致排序去重阶段性能波动。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx-socket",
+      "reason": "大结果集范围查询可能触发index_merge优化，AccessPath改造影响执行计划选择。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize1000-trx-socket",
+      "reason": "高并发下大结果集查询依赖index_merge，AccessPath变更可能引入额外开销。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx-socket",
+      "reason": "全表或大范围扫描结合索引合并时，新AccessPath结构可能影响资源调度和性能。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "ORDER BY + 范围查询常触发index_merge，AccessPath重构影响排序与合并逻辑。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "ORDER BY与多索引扫描结合，新AccessPath需正确处理子迭代器顺序和时间统计。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "排序需求下的索引合并查询，AccessPath变更可能影响最终结果排序性能。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "虽然为写负载，但读操作仍可能使用index_merge，AccessPath变更间接影响读取性能。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "更新操作前的条件评估可能涉及index_merge，AccessPath重构影响谓词计算效率。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "均匀分布下小比例选择更新，其查询部分受index_merge AccessPath变更影响。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-p_sel1-reconnect-trx-socket",
+      "reason": "低选择率但频繁连接重建，index_merge执行路径变化可能影响响应时间稳定性。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-p_sel1-reconnect-trx-socket",
+      "reason": "帕累托分布下低选择率查询，AccessPath变更可能导致执行计划不一致。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-p_sel1-reconnect-trx-socket",
+      "reason": "均匀分布低选择率查询，index_merge作为候选路径之一，其重构影响优化器决策。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "简单只读查询若命中多个索引，可能启用index_merge，AccessPath变更影响执行效率。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-notrx-socket",
+      "reason": "帕累托分布下只读查询，index_merge使用频率较高，AccessPath改造影响显著。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-notrx-socket",
+      "reason": "最基础的只读查询场景，若涉及OR条件或多索引扫描，则受index_merge重构直接影响。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-trx-socket",
+      "reason": "事务型只读查询，执行计划缓存中若包含index_merge路径，AccessPath变更导致重新解析和性能波动。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-trx-socket",
+      "reason": "事务中帕累托查询可能复用index_merge计划，AccessPath结构变化影响执行一致性。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-trx-socket",
+      "reason": "事务内均匀查询同样依赖稳定执行计划，index_merge转为AccessPath后需验证性能回归。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-trx-socket",
+      "reason": "预编译语句在事务中运行，若使用index_merge则受AccessPath变更影响执行细节可见性。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-trx-socket",
+      "reason": "预编译+事务+pareto查询组合，对执行计划稳定性要求高，index_merge重构风险较大。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-trx-socket",
+      "reason": "最通用的预编译事务查询模式，任何index_merge相关变更都应优先验证此场景。"
+    }
+  ]
+}

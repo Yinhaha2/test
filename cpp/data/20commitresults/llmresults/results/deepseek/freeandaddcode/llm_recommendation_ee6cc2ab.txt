@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "该测试用例涉及范围查询和索引扫描，代码变更将TRP_SKIP_INDEX_SCAN转换为原生AccessPath，可能影响索引跳过扫描的执行路径和性能，尤其在范围查询场景下。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "变更涉及索引跳过扫描的优化和EXPLAIN输出增强，此用例包含有序范围查询，可能因索引扫描路径变更导致性能退化。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "读写混合操作可能触发索引跳过扫描，代码变更影响访问路径创建和迭代器生成，在Zipfian分布下易暴露性能问题。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "范围优化器相关函数变更（如get_best_skip_scan），此用例依赖范围查询和索引选择，可能因扫描逻辑调整产生性能波动。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx",
+      "reason": "事务性读写测试，变更影响索引扫描路径和EXPLAIN树输出，在Pareto分布和高选择率下易受索引访问变更影响。"
+    }
+  ]
+}

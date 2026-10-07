@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试涉及范围扫描和结果集合并，直接使用ROR_UNION路径，代码变更重构了ROWID_UNION的实现方式，可能影响其性能表现。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下多索引范围查询合并场景，依赖ROR_UNION执行路径，本次变更将其转换为原生AccessPath，可能改变执行效率。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布下的范围扫描联合查询，典型ROR_UNION应用场景，AccessPath重构可能导致迭代器创建开销变化。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "聚合类范围查询可能触发索引合并，ROWID_UNION作为底层实现被重构，影响结果去重与排序性能。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布+聚合操作，易触发复杂索引合并策略，ROWID_UNION转为AccessPath后可能影响执行计划选择。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布下的聚合范围扫描，依赖ROR_UNION进行行ID去重，重构后迭代器构造逻辑变化可能引入性能波动。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "distinct范围查询需合并多个索引扫描结果，ROWID_UNION是关键组件，其AccessPath化可能影响去重效率。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下distinct操作频繁使用ROR_UNION，新AccessPath结构可能改变内存分配和迭代行为。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布distinct范围扫描，ROWID_UNION重构会影响结果合并阶段的性能，尤其在高并发下。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "有序范围扫描联合执行，ROWID_UNION负责最终行排序，AccessPath改造可能影响排序与归并效率。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布+有序返回，高度依赖ROR_UNION的rowid排序能力，重构后trace信息生成方式变化可能影响优化器决策。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布有序范围查询，ROWID_UNION作为执行引擎核心部分，其AccessPath集成可能带来额外封装开销。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx-socket",
+      "reason": "大结果集事务性读取可能触发索引合并，ROWID_UNION重构影响执行路径构建速度和资源释放机制。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize1000-trx-socket",
+      "reason": "pareto分布大结果集查询，ROWID_UNION的AccessPath化改变了迭代器创建流程，可能影响批处理性能。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx-socket",
+      "reason": "均匀分布大结果集查询，ROWID_UNION现在通过CreateIteratorFromAccessPath构建，可能增加初始化延迟。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "非socket环境下范围扫描联合执行，ROWID_UNION重构可能导致线程本地资源管理差异，影响性能一致性。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "pareto分布下无socket通信开销，更能暴露ROWID_UNION自身性能变化，AccessPath转换可能引入额外间接调用。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "基础范围联合查询场景，用于衡量ROWID_UNION重构前后基准性能，直接影响执行计划生成与执行效率。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "聚合查询中ROR_UNION用于合并中间结果，重构后AccessPath结构可能影响与上层算子的交互效率。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "pareto分布聚合查询，ROWID_UNION作为物理执行单元，其AccessPath封装可能改变与优化器的成本估算匹配度。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "标准聚合范围扫描，用于验证ROWID_UNION重构后是否保持原有执行效率，尤其关注内存使用和CPU消耗。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "distinct操作依赖ROR_UNION去重，AccessPath化后iterator构造方式变化可能影响去重阶段响应时间。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "pareto分布distinct查询，ROWID_UNION重构可能导致去重算法执行路径变长，增加单次查询延迟。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "基础distinct范围扫描，直接反映ROWID_UNION性能变化，新AccessPath结构可能影响结果流式输出效率。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "有序返回场景下，ROWID_UNION负责最终结果排序，重构后trace_basic_info_rowid_union调用方式变化可能影响调试开销。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "pareto分布有序查询，ROWID_UNION的AccessPath集成可能改变与排序缓冲区的交互模式，影响吞吐量。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "标准有序范围扫描，用于评估ROWID_UNION重构对结果排序稳定性及性能的影响，尤其关注延迟分布。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-Rsize1000-trx-socket",
+      "reason": "大结果集事务读取，ROWID_UNION作为执行路径一部分，其AccessPath化可能影响事务上下文切换和资源清理。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-Rsize1000-trx-socket",
+      "reason": "pareto分布大结果集事务查询，ROWID_UNION重构可能影响长时间运行查询的内存管理和GC行为。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-Rsize1000-trx-socket",
+      "reason": "均匀分布大结果集事务读，直接测试ROWID_UNION在持久连接下的稳定性与性能退化情况，受AccessPath改造影响显著。"
+    }
+  ]
+}

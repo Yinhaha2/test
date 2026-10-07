@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "该变更将TRP_ROR_INTERSECT转换为原生AccessPath，并影响EXPLAIN和索引交集的执行性能。此测试用例涉及范围查询（s_ranges1）和高选择性条件，在使用多个二级索引进行行ID交集检索时，会直接受到ROWID_INTERSECTION执行路径重构的影响，可能导致性能退化或执行计划变化。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下热点数据访问模式加剧了索引交集操作的压力。由于代码修改了TRP_ROR_INTERSECT的实现方式并引入新的迭代器结构，该测试用例在执行多索引range scan后做rowid intersection时可能面临性能退化风险，尤其是在高并发只读场景中表现更明显。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "虽然主要影响读操作，但写入操作也可能触发统计信息变更从而影响后续的ROR_INTERSECT决策。p_sel1表示低选择性更新，可能改变索引基数估计，进而影响是否选择index_merge/intersect访问路径，因此该测试用例对优化器行为变化敏感。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "uniform分布下的范围扫描同样依赖有效的索引合并策略。该测试用例执行大量等值与范围混合查询，当多个索引均可用于过滤且需要rowid交集时，新引入的AccessPath结构会影响实际执行效率和资源消耗，存在潜在性能波动风险。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx-socket",
+      "reason": "大结果集范围扫描结合事务处理，可能暴露新AccessPath在资源管理或迭代器生命周期控制方面的潜在问题。该测试用例长时间持有游标并频繁调用make_quick等函数，受get_best_ror_intersect和add_keys_and_lengths_rowid_intersection等函数修改影响较大。"
+    }
+  ]
+}

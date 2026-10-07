@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "变更涉及GROUP_MIN_MAX优化器路径转换，此测试用例包含sum聚合和范围查询，可能直接使用GROUP_INDEX_SKIP_SCAN路径，性能退化风险最高。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "测试用例包含sum聚合和范围扫描，变更将TRP_GROUP_MIN_MAX转换为AccessPath，可能影响索引跳过扫描的执行效率。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "涉及分组和聚合操作，变更影响group_min_max相关函数，可能因路径转换导致查询计划变化和性能波动。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "包含范围查询和潜在分组操作，变更影响范围优化器和执行路径，可能引起索引扫描性能退化。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "测试用例使用范围扫描和分组，变更涉及QUICK_GROUP_MIN_MAX_SELECT函数，可能影响数据读取和聚合性能。"
+    }
+  ]
+}

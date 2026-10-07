@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "变更涉及IndexRangeScanIterator的多个关键函数（如Init、Read、shared_init等），直接影响范围扫描性能，该测试用例使用范围查询且事务模式，易暴露性能退化。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "变更包括ReverseIndexRangeScanIterator的Read和Init函数，该测试用例涉及有序范围扫描和反向扫描，重命名可能引入初始化或迭代逻辑错误。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "GroupIndexSkipScanIterator的多个函数（如next_min、next_max、update_min_result）被修改，该测试用例使用分组和范围扫描，易受MIN/MAX聚合逻辑变更影响。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "CreateIteratorFromAccessPath函数中所有QUICK_SELECT类重命名，影响索引扫描迭代器创建，该测试用例混合读写操作，可能暴露迭代器初始化性能问题。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx",
+      "reason": "IndexMergeIterator的Init和Read函数变更，该测试用例涉及索引合并扫描和高选择率查询，重命名可能破坏多索引扫描的协同逻辑。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "GeometryIndexRangeScanIterator的Read函数修改，该测试用例使用几何索引范围扫描和聚合操作，易受空间数据读取路径变更影响。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-upd_noidx1-notrx-socket",
+      "reason": "变更涉及IndexSkipScanIterator的Init和Read函数，该测试用例使用跳跃扫描和无索引更新，重命名可能引入扫描顺序错误。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-upd_noidx1-trx-socket",
+      "reason": "RowIDIntersectionIterator和RowIDUnionIterator的多个函数被修改，该测试用例涉及行ID有序检索和事务，易受交集/并集逻辑变更影响。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "get_best_group_min_max函数变更影响组跳过扫描计划生成，该测试用例使用低选择率查询和更新操作，可能暴露计划选择性能退化。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "test_quick_select和check_quick_select函数修改，影响快速选择逻辑，该测试用例使用大范围扫描，易受范围优化器变更影响。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-ins_only1000-notrx-socket",
+      "reason": "变更涉及所有迭代器的构造函数和析构函数，该测试用例执行大量插入操作，可能因对象生命周期管理变更引入性能开销。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "IndexRangeScanIterator的cmp_prev和cmp_next函数修改，该测试用例使用范围比较和去重操作，易受键比较逻辑变更影响。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx",
+      "reason": "GroupIndexSkipScanIterator的reset_group和append_next_infix函数变更，该测试用例涉及组重置和中缀处理，可能暴露内存或逻辑错误。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize100-notrx-socket",
+      "reason": "ReverseIndexRangeScanIterator的range_reads_after_key函数修改，该测试用例使用有序范围扫描，易受反向扫描键处理变更影响。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-upd_insdel1-trx-socket",
+      "reason": "IndexMergeIterator的析构函数和初始化逻辑变更，该测试用例混合更新、插入和删除操作，可能因迭代器清理不当引发性能下降。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-p_sel1-reconnect-trx",
+      "reason": "make_join_query_block函数变更影响查询块生成，该测试用例使用重连和低选择率查询，易受连接优化器逻辑变更影响。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel3-upd_noidx1-trx-socket",
+      "reason": "所有QUICK_SELECT类文件重命名和include guards更新，该测试用例涉及中等选择率查询和更新，可能因头文件引用错误导致编译或运行时问题。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-trx",
+      "reason": "quick_range_seq_init和quick_range_seq_next函数修改，该测试用例使用范围序列初始化，易受范围遍历逻辑变更影响扫描性能。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-ins_only100-trx",
+      "reason": "IndexSkipScanIterator的next_eq_prefix函数变更，该测试用例使用跳跃扫描和插入操作，可能因前缀处理错误引入额外开销。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "GroupIndexSkipScanIterator的update_max_result和update_min_result函数修改，该测试用例使用聚合和范围扫描，易受MIN/MAX结果更新逻辑影响。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel20-upd_noidx1-notrx-socket",
+      "reason": "RowIDIntersectionIterator的init_ror_merged_scan函数变更，该测试用例使用行ID合并扫描和高选择率更新，可能暴露扫描初始化性能问题。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize10-notrx-socket",
+      "reason": "GeometryIndexRangeScanIterator的Read函数涉及几何数据处理，该测试用例使用小范围去重扫描，易受几何索引读取路径变更影响。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-upd_insdel1-notrx-socket",
+      "reason": "IndexMergeIterator的Read函数修改，该测试用例涉及索引合并和混合更新操作，重命名可能破坏多线程或缓存一致性。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "所有迭代器的共享初始化函数（如shared_init）变更，该测试用例使用共享资源范围扫描，易受资源管理逻辑影响。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx",
+      "reason": "get_best_disjunct_quick函数修改影响快速选择计划，该测试用例使用低选择率查询和事务，可能暴露计划生成性能退化。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-notrx",
+      "reason": "test_if_skip_sort_order函数变更影响排序优化，该测试用例使用Pareto分布查询，易受排序跳过逻辑变更影响。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only1000-trx-socket",
+      "reason": "变更涉及所有迭代器的文件路径和CMake配置更新，该测试用例执行大量插入操作，可能因构建或链接问题引入性能波动。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-upd_noidx1-notrx",
+      "reason": "GroupIndexSkipScanIterator的next_prefix和get_next_prefix函数修改，该测试用例使用组前缀处理，易受前缀迭代逻辑错误影响。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "IndexRangeScanIterator的row_in_ranges函数变更，该测试用例使用高选择率更新和范围检查，可能因行范围判断逻辑错误导致性能下降。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "ReverseIndexRangeScanIterator的cmp_prev函数修改，该测试用例使用有序范围扫描，易受反向比较逻辑变更影响扫描顺序和性能。"
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "涉及范围扫描和索引合并，直接使用ROWID_UNION路径，变更可能影响性能"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "有序范围查询可能触发ROR扫描优化，ROWID_UNION转换影响执行计划"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "分布式范围扫描依赖索引合并，ROWID_UNION作为原生AccessPath影响性能"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "读写混合负载可能使用索引合并，ROWID_UNION变更影响查询优化器决策"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx",
+      "reason": "高选择率查询易触发索引合并，ROWID_UNION路径变更可能导致性能退化"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "聚合查询依赖范围扫描，ROWID_UNION转换影响行检索效率"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "大范围分布式扫描使用索引合并，ROWID_UNION实现变更影响执行性能"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-upd_noidx1-notrx-socket",
+      "reason": "更新操作可能触发索引扫描，ROWID_UNION路径影响更新性能"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "有序范围查询直接使用ROR扫描，ROWID_UNION转换是关键变更点"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-p_sel10-upd_noidx1-trx-socket",
+      "reason": "高选择率更新依赖索引扫描，ROWID_UNION变更可能引入性能瓶颈"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-upd_noidx1-notrx-socket",
+      "reason": "只读查询中的更新模拟可能使用索引合并，受ROWID_UNION影响"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "Zipfian分布的范围扫描易触发索引合并，ROWID_UNION路径变更敏感"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only100-notrx-socket",
+      "reason": "插入操作可能涉及索引维护，ROWID_UNION变更影响底层扫描效率"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-notrx-socket",
+      "reason": "Pareto分布查询负载使用索引合并，ROWID_UNION实现影响性能"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-trx",
+      "reason": "均匀分布高选择率事务，索引合并路径变更可能导致性能波动"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "单表范围扫描使用ROR优化，ROWID_UNION作为AccessPath影响执行"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-p_sel20-upd_noidx1-notrx",
+      "reason": "极高选择率更新依赖索引扫描，ROWID_UNION变更引入性能风险"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-sum_ranges1-Rsize100-notrx",
+      "reason": "聚合查询中的范围扫描，ROWID_UNION转换影响数据检索效率"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-p_sel10-trx-socket",
+      "reason": "Pareto分布高选择率事务，索引合并优化受ROWID_UNION影响"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-p_sel1-reconnect-notrx-socket",
+      "reason": "低选择率查询重连场景，ROWID_UNION路径变更可能影响连接性能"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize100-notrx",
+      "reason": "分布式范围扫描使用索引合并，ROWID_UNION实现变更敏感"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ins_only1000-trx-socket",
+      "reason": "大批量插入操作可能触发索引扫描，ROWID_UNION影响底层性能"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-Rsize1000-notrx",
+      "reason": "大范围扫描直接使用索引合并，ROWID_UNION转换是关键变更"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only1-trx-socket",
+      "reason": "单行插入事务可能使用索引扫描，ROWID_UNION变更影响小事务性能"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize100-notrx-socket",
+      "reason": "Zipfian分布范围扫描易用索引合并，ROWID_UNION路径性能敏感"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-trx",
+      "reason": "Zipfian分布事务负载，索引合并优化受ROWID_UNION变更影响"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-Rsize100-trx",
+      "reason": "Pareto分布范围扫描事务，ROWID_UNION作为AccessPath影响性能"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ins_only1-trx",
+      "reason": "单行插入操作可能涉及索引维护，ROWID_UNION变更影响效率"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-upd_noidx1-trx-socket",
+      "reason": "只读事务中的更新模拟，索引扫描路径受ROWID_UNION影响"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-trx",
+      "reason": "低选择率Pareto分布事务，索引合并优化可能因ROWID_UNION变更退化"
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "该测试用例涉及范围扫描（range scan）操作，而代码变更重命名了INDEX_RANGE_SCAN为TRP_WRAPPER，直接影响范围扫描的访问路径处理，可能导致性能退化。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "均匀分布下的范围扫描查询，依赖于索引范围扫描路径，此次变更修改了访问路径类型名称，可能影响查询计划生成和执行效率。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "帕累托分布下使用范围扫描，其执行路径依赖TRP_WRAPPER机制，变更可能影响索引选择与迭代器创建逻辑，导致性能波动。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-notrx",
+      "reason": "聚合类范围查询，涉及多个范围条件合并，依赖range_optimizer中TRP_WRAPPER相关逻辑，变更可能影响快速选择器构建性能。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx",
+      "reason": "均匀数据上的聚合范围查询，同样依赖TRP_WRAPPER访问路径，变更后可能影响查询优化阶段的成本估算和路径选择。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "帕累托分布下的sum范围查询，高度依赖索引范围扫描优化，TRP_WRAPPER重命名可能影响其执行计划稳定性。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "目标范围较小的查询，对访问路径敏感，TRP_WRAPPER变更可能影响小范围查询的执行效率。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "均匀分布下短距离范围扫描，依赖精确的访问路径判断，类型重命名可能引入额外开销或误判。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "帕累托分布下短范围查询，受TRP_WRAPPER实现细节影响较大，变更可能导致性能下降。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "有序范围扫描查询，依赖索引顺序访问，TRP_WRAPPER作为访问路径核心组件，变更可能影响排序结果获取效率。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "均匀数据上的有序范围扫描，其执行路径通过TRP_WRAPPER封装，变更可能影响迭代器初始化性能。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "帕累托分布下的有序范围扫描，对访问路径一致性要求高，TRP_WRAPPER重命名可能破坏原有优化假设。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx",
+      "reason": "事务性范围查询，涉及锁和回滚，TRP_WRAPPER变更可能影响事务上下文中访问路径的正确性和性能。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "均匀分布事务范围查询，依赖稳定的访问路径行为，TRP_WRAPPER修改可能影响事务隔离级别下的执行效率。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize1000-trx",
+      "reason": "帕累托分布事务范围查询，对访问路径延迟敏感，变更可能增加路径解析时间。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "读写混合场景，部分选择性更新，依赖索引范围扫描进行定位，TRP_WRAPPER变更可能影响更新定位性能。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-trx-socket",
+      "reason": "均匀分布下部分更新，需高效范围扫描支持，TRP_WRAPPER作为关键路径，变更可能降低DML性能。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-trx",
+      "reason": "帕累托分布部分更新，热点数据访问依赖快速索引定位，TRP_WRAPPER重命名可能影响热点访问效率。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-upd_noidx1-notrx-socket",
+      "reason": "虽无索引更新，但查询部分仍依赖范围扫描，TRP_WRAPPER变更可能间接影响整体查询解析开销。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-upd_noidx1-notrx-socket",
+      "reason": "均匀数据无索引更新查询，但其执行计划构建依赖TRP_WRAPPER信息输出，变更可能影响EXPLAIN性能。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-upd_noidx1-notrx",
+      "reason": "帕累托分布无索引更新，但查询优化阶段仍需处理TRP_WRAPPER路径，变更可能增加优化器负担。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-ins_only1000-notrx-socket",
+      "reason": "大量插入操作，但查询计划仍包含范围扫描路径检查，TRP_WRAPPER变更可能影响插入前的约束检查性能。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only1000-notrx-socket",
+      "reason": "均匀插入负载，虽以写为主，但优化器仍需评估TRP_WRAPPER路径成本，变更可能影响写入前的计划分析速度。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-ins_only1000-notrx-socket",
+      "reason": "帕累托插入负载，热点区域插入可能触发范围扫描检查，TRP_WRAPPER变更可能影响热点冲突检测效率。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-notrx",
+      "reason": "基础只读查询，直接使用范围扫描，TRP_WRAPPER是其核心访问路径，变更最直接影响此类查询性能。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-notrx",
+      "reason": "均匀只读查询，广泛使用范围扫描，TRP_WRAPPER重命名可能影响其执行计划缓存命中率。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-notrx",
+      "reason": "帕累托只读查询，高度依赖索引效率，TRP_WRAPPER作为底层访问抽象，变更可能破坏性能预期。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-trx",
+      "reason": "读写混合事务，频繁使用范围扫描定位记录，TRP_WRAPPER变更可能影响事务内多语句执行效率。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx",
+      "reason": "均匀读写事务，依赖稳定访问路径，TRP_WRAPPER修改可能增加事务执行延迟。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-trx",
+      "reason": "帕累托读写事务，热点读写集中，TRP_WRAPPER性能退化将显著影响整体吞吐量。"
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "该测试用例涉及范围扫描（range scan）和覆盖索引扫描，而代码变更直接影响TRP_RANGE到AccessPath的转换，可能影响范围扫描的性能和执行计划生成。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "均匀分布下的范围扫描查询，直接依赖于range_optimizer模块中的TRP_RANGE实现，其转换为AccessPath可能影响扫描效率和成本估算。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "帕累托分布下使用范围扫描的只读工作负载，其执行路径高度依赖range scan plan的优化逻辑，此次重构可能导致性能波动。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "有序范围扫描且带有索引条件的查询，其执行计划依赖于range_scan_plan.cc中被修改的trace_basic_info_index_range_scan等函数，可能影响执行路径选择。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "均匀数据分布下的有序范围扫描，受range_optimizer中get_key_scans_params和trace_quick_description变更影响，可能导致索引选择变化。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "帕累托分布下的有序范围扫描，其查询优化路径依赖于TRP_RANGE::add_keys_and_lengths等被修改的方法，可能影响键长度计算与执行效率。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "离散范围扫描在zipfian分布下运行，其range scan构造过程调用append_range_to_string等变更函数，可能影响范围描述精度和性能。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "均匀分布下的离散范围扫描，依赖range_optimizer中test_quick_select和print_quick等修改后的函数，可能改变快速选择器的行为。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "帕累托分布下的离散范围扫描，受index_merge_plan.cc中make_quick逻辑变更影响，可能影响索引合并扫描的构建效率。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "聚合类范围扫描查询，其执行计划依赖于更精确的EXPLAIN输出，而本次变更增强了range信息展示，可能间接影响优化器决策。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "均匀分布下的聚合范围扫描，optimizer trace输出基于新的AccessPath结构，trace_quick_description的修改可能影响成本评估准确性。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "帕累托分布下的聚合范围扫描，其range scan plan创建受get_best_disjunct_quick影响，该函数已被更新以支持新AccessPath类型。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx",
+      "reason": "高选择性点查更新操作，虽然主要为写入，但其读取阶段仍可能触发范围扫描优化路径，受CreateIteratorFromAccessPath变更影响。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-trx",
+      "reason": "均匀分布下的点查更新，其谓词处理可能涉及隐式主键范围扫描，而变更提升了InnoDB隐式主键trace输出精度，可能影响执行计划稳定性。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-trx",
+      "reason": "帕累托分布下的点查更新，其索引访问路径可能通过ROR或index merge实现，这些子迭代器未来将受益于本次AccessPath改造，当前可能存在兼容性风险。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-notrx",
+      "reason": "固定结果集大小的范围扫描，其执行路径依赖于range_scan_plan中add_info_string等方法，这些已被修改以适配新AccessPath模型。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-notrx",
+      "reason": "均匀分布下限制返回行数的扫描，受test_quick_select中逻辑变更影响，可能改变quick select对象的生成方式和性能表现。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize1000-notrx",
+      "reason": "帕累托分布下的限流扫描，其rowid ordered retrieval路径由TRP_ROR_UNION::make_quick构建，该函数所在文件已被修改，可能影响性能。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-upd_noidx1-notrx",
+      "reason": "无索引更新前的范围扫描读取操作，其执行计划生成依赖于explain_access_path.cc中的ExplainAccessPath函数，该函数已扩展支持新的AccessPath类型。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-upd_noidx1-notrx",
+      "reason": "均匀分布下无索引更新前的扫描，optimizer trace中range信息现在基于实际存储的ranges而非SEL_ROOT，可能影响调试信息一致性及性能分析。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-upd_noidx1-notrx",
+      "reason": "帕累托分布下的无索引更新预读，其查询优化涉及get_ror_union_trp等函数，该函数位于被修改的range_optimizer.cc中，可能影响ROR联合扫描构建。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ins_only1000-notrx",
+      "reason": "插入前的范围条件检查，尽管是只写场景，但仍可能包含范围过滤，其执行路径受DynamicRangeIterator::Init影响，该函数所在文件被修改。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ins_only1000-notrx",
+      "reason": "均匀分布下的插入前扫描，其materialization过程可能引用opt_explain.cc中explain_extra_common，该函数已被更新以支持新访问路径格式。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ins_only1000-notrx",
+      "reason": "帕累托分布下的插入前扫描，其派生表条件推送依赖于更准确的range信息输出，而本次变更恰好增强了此能力，可能影响执行计划选择。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-trx",
+      "reason": "综合读写负载，包含多种访问方式，其中范围扫描部分直接受TRP_RANGE转AccessPath影响，可能导致整体吞吐量波动。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx",
+      "reason": "均匀分布下的综合读写，其查询优化器需频繁调用find_best_ref等函数，该函数所在sql_planner.cc被修改，可能间接影响连接顺序选择。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-trx",
+      "reason": "帕累托分布下的综合负载，其semi-join去重等操作可能涉及setup_semijoin_dups_elimination，该函数所在文件被修改，存在潜在影响。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-notrx",
+      "reason": "纯范围扫描只读查询，完全依赖于range scan路径，所有相关函数如trace_basic_info、add_keys_and_lengths均被修改，退化风险极高。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-notrx",
+      "reason": "均匀分布下的纯范围扫描，作为基准负载之一，其性能对range_optimizer任何变更都极为敏感，特别是AccessPath结构迁移带来的内存布局变化。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-notrx",
+      "reason": "帕累托分布下的纯范围扫描，由于热点数据集中，更依赖高效的range scan实现，TRP_RANGE重构可能影响缓存局部性和扫描效率。"
+    }
+  ]
+}

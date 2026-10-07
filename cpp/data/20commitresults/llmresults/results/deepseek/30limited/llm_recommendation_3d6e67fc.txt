@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "涉及索引合并优化，变更影响TRP_INDEX_MERGE转换为AccessPath，可能改变查询执行计划，导致性能退化"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "使用索引合并和范围扫描，变更影响索引合并路径的创建和优化，可能增加执行开销"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "涉及索引合并和范围查询，变更可能影响索引合并迭代器的性能，导致响应时间增加"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ins_only1000-notrx-socket",
+      "reason": "读写混合负载，索引合并变更可能影响查询优化器决策，引入性能波动"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-upd_noidx1-notrx-socket",
+      "reason": "更新操作频繁，索引合并路径变更可能干扰更新语句的索引使用，增加锁竞争"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx",
+      "reason": "高选择率查询，索引合并优化变更可能改变执行计划，导致全表扫描或次优索引使用"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "低选择率查询，索引合并路径重构可能引入额外开销，影响小结果集查询性能"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "范围聚合查询，索引合并变更可能影响聚合操作的索引扫描效率"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "大范围扫描，索引合并优化调整可能增加内存或CPU使用，导致性能下降"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-notrx",
+      "reason": "中等范围查询，变更影响索引合并成本计算，可能选择非最优执行路径"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-notrx-socket",
+      "reason": "Pareto分布负载，索引合并重构可能在高并发下暴露性能问题"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-trx-socket",
+      "reason": "事务性读取，索引合并变更可能影响事务隔离级别下的索引扫描行为"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "有序范围扫描，索引合并路径调整可能破坏顺序性，增加排序开销"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-p_sel10-upd_noidx1-trx-socket",
+      "reason": "更新与查询混合，索引合并优化可能干扰更新语句的索引维护"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-p_sel3-upd_noidx1-trx-socket",
+      "reason": "Zipfian分布更新，变更可能影响索引合并在高偏斜数据下的性能"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-upd_noidx1-notrx",
+      "reason": "无索引更新，索引合并变更可能间接影响表扫描和锁机制"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "事务性点查询，索引合并路径重构可能增加点查询延迟"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-Rsize1000-trx",
+      "reason": "大范围事务查询，变更可能影响索引合并在大数据集下的可扩展性"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-upd_noidx1-trx-socket",
+      "reason": "更新无索引表，索引合并优化可能引入不必要的索引扫描开销"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-p_sel1-notrx",
+      "reason": "低选择率Pareto查询，变更可能使索引合并更频繁触发，增加CPU负载"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "低选择率更新查询，索引合并路径变更可能影响更新性能"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-upd_noidx1-notrx",
+      "reason": "Zipfian无索引更新，变更可能在高频更新场景下加剧性能退化"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "高选择率Zipfian更新，索引合并调整可能增加更新语句的执行时间"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-upd_noidx1-notrx-socket",
+      "reason": "Pareto无索引查询，变更可能影响查询优化器的索引选择逻辑"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "Zipfian范围扫描，索引合并重构可能在高偏斜数据下导致性能不稳定"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only100-notrx-socket",
+      "reason": "插入操作，索引合并变更可能影响插入时的索引维护效率"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-notrx-socket",
+      "reason": "Pareto点查询，索引合并优化可能引入额外的解析或执行开销"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-trx",
+      "reason": "高选择率事务查询，变更可能使索引合并更易触发，增加事务处理时间"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "范围扫描查询，索引合并路径调整可能影响扫描性能和资源使用"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-p_sel20-upd_noidx1-notrx",
+      "reason": "高选择率无索引更新，索引合并变更可能间接影响更新语句的优化"
+    }
+  ]
+}

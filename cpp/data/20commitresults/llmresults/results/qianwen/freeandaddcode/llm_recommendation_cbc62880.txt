@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx-socket",
+      "reason": "该变更涉及GROUP BY WITH ROLLUP和窗口函数的执行优化，特别是在准备语句的第二次执行中修复了Item_cache对象的生命周期问题。此测试用例使用prepared statement（ps）并涉及复杂查询场景，最可能触发与ROLLUP相关的比较器重建逻辑，因此影响程度最高。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例使用prepared statement且包含范围查询，变更中修改了比较器（comparator）的设置时机和Item_cache的管理方式，可能影响涉及类型转换和常量缓存的比较操作性能，尤其是在ROLLUP或复杂条件判断场景下。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "作为使用prepared statement的读写混合负载，该用例在多次执行中可能复用执行计划。变更修复了第二次执行时因Item_cache被错误释放导致的崩溃，因此这类预处理语句的重复执行场景直接受影响，存在性能退化或行为变化风险。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布结合prepared statement和排序范围查询，可能涉及复杂的表达式比较和类型推断。变更调整了Arg_comparator在ROLLUP解析后的刷新机制（refresh_comparators_after_rollup），可能影响此类查询的优化阶段性能。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例涉及聚合操作（sum）与prepared statement结合，而变更明确提到了GROUP BY WITH ROLLUP场景下的问题修复。ROLLUP常用于聚合查询的扩展分析，因此该用例可能受到比较器重置和Item_cache重建逻辑的影响。"
+    }
+  ]
+}

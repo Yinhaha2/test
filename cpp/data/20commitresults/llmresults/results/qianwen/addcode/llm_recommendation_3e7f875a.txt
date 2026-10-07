@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "该测试涉及PS预处理语句和行锁竞争，LOCK_TIME计算变更直接影响其性能指标统计，且事务模式下锁等待时间累积机制变化可能导致退化"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "只读查询在高并发下可能因表锁等待而受影响，LOCK_TIME现在包含所有SQL TABLES等待时间，统计更准确但可能暴露原有未被记录的锁开销"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "pareto分布更新操作频繁触发锁竞争，THD::m_lock_usec机制变更导致锁时间统计更精确，可能影响慢查询日志与PFS一致性判断逻辑"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only1-trx-socket",
+      "reason": "插入密集型负载中隐式锁开销（如自增锁）被新机制捕获，原先未计入的锁等待时间现被纳入统计，可能误判为性能退化"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-notrx-socket",
+      "reason": "点查场景下若存在间隙锁等待，原LOCK_TIME低估问题修复后将真实反映延迟，影响性能分析结论"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-trx",
+      "reason": "全事务型读写混合负载，锁时间累计机制变更对整体响应时间分布有显著影响，尤其在长事务中累积效应明显"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "范围聚合查询可能涉及大量数据字典锁或元数据锁，新机制涵盖DATA locks等待时间，此前未被正确统计"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-upd_insdel1-trx-socket",
+      "reason": "更新、插入、删除混合操作增加锁类型多样性，m_lock_usec统一计数使各类锁等待时间可比性增强，影响性能归因"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize100-trx",
+      "reason": "结果集较大时扫描过程中的锁释放行为复杂，多次修改utime_after_lock的情况增多，旧版本统计不完整，修复后差异显著"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-ins_only1000-notrx-socket",
+      "reason": "大批量插入操作常伴随log table locking，此前忽略后续锁等待的问题已修复，相关性能监控指标将更真实"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "有序范围查询易引发页级锁竞争，新锁时间统计覆盖所有TABLE锁等待，提升诊断能力但也可能显示更高延迟"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "选择率较低的更新操作导致更多行锁冲突，m_lock_usec机制确保每次锁等待都被记录，相比之前under-evaluated情况更准确"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-upd_noidx1-trx-socket",
+      "reason": "尽管是只读负载，但pareto分布下热点数据访问集中，共享锁争用严重，锁等待时间现被完整记录"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-upd_noidx1-notrx-socket",
+      "reason": "低选择率更新在非事务模式下频繁提交，每次锁获取/释放都贡献于m_lock_usec，总锁时间统计更精细"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-upd_noidx1-notrx-socket",
+      "reason": "只读查询执行计划中包含无索引更新路径（如临时表），此类内部操作的锁等待现被计入LOCK_TIME"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-notrx-socket",
+      "reason": "非事务模式下高频写入，锁生命周期短但频次高，新机制能更好捕捉瞬时锁等待尖峰"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-trx-socket",
+      "reason": "固定大小结果集查询在事务中执行，可能涉及MVCC清理锁或回滚段锁，这些等待时间现被纳入统计"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-upd_noidx1-notrx-socket",
+      "reason": "无索引更新导致全表扫描加锁，过程中多次调用lock_table，此前仅首段计入LOCK_TIME，现已修正"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize1000-trx",
+      "reason": "大结果集返回结合pareto访问模式，易产生长持有共享锁，锁等待累积效应在新版本中体现更充分"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "均匀分布事务型读写负载，作为基准工作负载，任何锁机制变更都会对其性能指标产生系统性影响"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "聚合查询可能触发并行扫描或内部排序锁，这些辅助结构的锁等待时间现被计入LOCK_TIME"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-ins_only1-notrx",
+      "reason": "简单插入操作虽不显式加表锁，但涉及系统表（如binlog index）访问，其锁等待现被正确统计"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize10-notrx-socket",
+      "reason": "小结果集点查若命中缓存仍需获取意向锁，高频请求下微小锁延迟累积效应在新统计中显现"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-upd_noidx1-notrx",
+      "reason": "无索引更新在pareto分布下加剧锁争用，且多次调用lock_table的情形普遍，此前漏计问题严重"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-upd_noidx1-trx",
+      "reason": "只读事务中若包含临时对象操作，其内部锁等待现被纳入LOCK_TIME，影响事务耗时分析"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only100-trx-socket",
+      "reason": "批量插入操作涉及auto-inc锁及日志文件锁，新机制涵盖所有锁类型等待时间，统计更全面"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize100-notrx-socket",
+      "reason": "有序范围扫描在pareto分布下易形成锁队列，锁等待时间分布变化影响性能评估"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx",
+      "reason": "极高选择率更新几乎等同于全表更新，过程中多次加锁解锁，旧版仅记录首次，新版完整统计"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-notrx",
+      "reason": "有序扫描虽为只读，但在高并发下可能因buffer pool latch竞争间接反映为锁等待延长，新统计更敏感"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx",
+      "reason": "中等选择率更新在pareto分布下产生局部热点，锁等待时间累积特性使其成为验证LOCK_TIME修复效果的关键场景"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "该测试用例涉及范围查询和聚合函数（如SUM），代码变更中GroupIndexSkipScanIterator（原QUICK_GROUP_MIN_MAX_SELECT）的重命名和实现变更可能影响MIN/MAX聚合查询的性能，特别是在索引跳过扫描场景下。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "测试用例包含范围查询和DISTINCT操作，GroupIndexSkipScanIterator的变更可能影响DISTINCT查询的索引扫描性能，因为该类也用于处理DISTINCT优化。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-notrx-socket",
+      "reason": "涉及有序范围扫描，IndexRangeScanIterator和ReverseIndexRangeScanIterator的重命名可能影响范围扫描迭代器的初始化和执行效率，尤其在排序查询中。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "读写混合负载，IndexMergeIterator的变更可能影响索引合并操作的性能，尤其在多索引扫描和行检索场景中。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-notrx-socket",
+      "reason": "包含DISTINCT和范围查询，GeometryIndexRangeScanIterator的重命名可能影响几何索引范围扫描的性能，尽管几何查询较少，但变更可能引入潜在退化。"
+    }
+  ]
+}

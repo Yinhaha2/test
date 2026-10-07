@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例涉及ORDER BY子句处理，代码变更在find_order_in_list函数中增加了Cleanup_after_removal_context传递，可能影响排序查询的性能和正确性。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "包含ORDER BY操作，变更可能影响子查询清理逻辑，导致性能退化或内存管理问题。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "涉及聚合函数（如SUM），Item_sum::clean_up_after_removal变更简化了窗口函数移除，可能影响聚合查询性能。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "读写混合操作可能触发子查询和排序逻辑，变更影响查询解析和清理过程，增加性能风险。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "包含子查询和范围扫描，Item_subselect::clean_up_after_removal变更可能影响子查询单元清理，导致性能波动。"
+    }
+  ]
+}

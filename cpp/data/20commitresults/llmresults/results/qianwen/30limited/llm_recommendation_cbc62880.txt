@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-Prepare_10M_8tab-InnoDB",
+      "reason": "变更涉及预处理语句在第二次执行时的崩溃问题，该测试用例直接使用Prepare，最可能暴露Item_cache生命周期问题。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-Prepare_10Mx8tab-InnoDB",
+      "reason": "与Prepare相关的多表场景测试，覆盖了预处理语句的重复执行路径，受set_cmp_func调用时机变更影响较大。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "包含ps（预处理语句）和事务，模拟多次执行场景，可能触发原Item_cache use-after-free问题。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "使用预处理语句进行读写操作，涉及比较函数和类型转换，受Arg_comparator变更直接影响。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize100-trx",
+      "reason": "pareto分布下使用预处理语句，查询中可能存在复杂比较操作，受比较器缓存机制修改影响。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize100-trx",
+      "reason": "zipfian分布+预处理+事务组合，高并发下重复执行易暴露优化阶段set_cmp_func被移除后的副作用。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-trx",
+      "reason": "更新操作结合预处理语句，涉及WHERE条件比较，Arg_comparator的变更可能影响性能或行为一致性。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-trx",
+      "reason": "标准预处理只读负载，用于验证修复后多次执行是否仍保持稳定，是回归重点。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-trx-socket",
+      "reason": "带结果集限制的预处理查询，可能涉及ROLLUP或窗口函数中的常量比较，受cache_converted_constant逻辑调整影响。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "均匀分布下的读写预处理负载，覆盖比较函数在DML中的应用场景，受set_cmp_func调用位置变化影响。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-trx",
+      "reason": "典型OLTP只读预处理场景，高频执行易暴露第二次执行时访问已释放Item_cache的问题。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-trx",
+      "reason": "pareto分布导致热点数据访问，配合ps可能放大比较器初始化与缓存问题的影响。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-notrx-socket",
+      "reason": "大结果集+非事务+预处理，测试长时间执行中类型转换缓存的正确性。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx",
+      "reason": "大结果集事务型预处理查询，综合压力测试场景，可能揭示refresh_comparators_after_rollup的调用必要性。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "选择率低的预处理更新，WHERE子句频繁使用比较操作，受Arg_comparator内部缓存策略变更影响。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "聚合查询（sum）结合预处理，虽无ROLLUP但可能模拟类似表达式解析路径，需验证兼容性。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "pareto分布下聚合查询，可能涉及GROUP BY与类型混合问题，原错误'Ilegal mix of collations'相关。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-notrx",
+      "reason": "zipfian分布聚合查询，测试修复后从报错变为警告的行为变更是否影响执行计划稳定性。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "排序范围查询+预处理，涉及字段比较，可能触发比较函数重置逻辑。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only1000-trx-socket",
+      "reason": "批量插入+预处理，虽然不涉及复杂比较，但若含隐式类型转换则可能受影响。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "目标范围扫描+预处理，涉及索引查找和值比较，受比较器类型推断影响。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize100-notrx",
+      "reason": "短范围扫描+预处理，高频小查询可能快速暴露缓存生命周期问题。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-upd_noidx1-notrx-socket",
+      "reason": "无索引更新+预处理，全表扫描中每行都需比较，压力大，易暴露性能退化。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "短范围扫描+预处理，大量匹配行触发频繁比较操作，测试比较函数性能。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-p_sel10-reconnect-trx",
+      "reason": "高选择率+重连+预处理，连接重建后重新准备语句，测试环境复位能力。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "低选择率无索引更新，每行检查比较条件，长期运行可能暴露内存错误。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "排序范围+pareto+预处理，复杂访问模式增加比较器使用频率。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-notrx",
+      "reason": "固定大小结果集查询，常用于分页，其LIMIT/OFFSET可能间接影响表达式求值路径。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize10-trx",
+      "reason": "极小结果集事务查询，高吞吐下单位时间内执行次数最多，最易触发并发问题。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-trx",
+      "reason": "低选择率写入+预处理，频繁调用比较函数判断更新条件，受Arg_comparator变更直接影响。"
+    }
+  ]
+}

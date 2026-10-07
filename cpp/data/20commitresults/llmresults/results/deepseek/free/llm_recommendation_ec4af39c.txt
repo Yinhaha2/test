@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "该测试用例涉及存储过程和查询优化，代码变更修复了存储函数中功能索引被忽略的问题，可能影响查询计划和性能。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-trx-socket",
+      "reason": "变更影响生成列（GC）替换逻辑，该测试用例使用存储过程和查询，可能因索引使用变化导致性能退化。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-trx",
+      "reason": "测试用例包含存储过程和查询操作，代码变更优化了常量表达式替换，可能影响索引选择和查询效率。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "涉及读写操作和存储过程，变更可能影响生成列索引的使用，导致查询性能变化。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-trx",
+      "reason": "使用存储过程和查询，代码变更修复了功能索引在存储函数中的问题，可能引起性能波动。"
+    }
+  ]
+}

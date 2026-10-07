@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "涉及范围扫描优化，变更移除了QUICK_SELECT_I，可能影响范围扫描性能，特别是ROR扫描和索引合并"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "使用有序范围查询，变更影响范围优化器中的ROWID有序检索(ROR)实现，可能导致扫描性能退化"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "涉及不同范围大小查询，变更影响GROUP_MIN_MAX和索引合并的快速选择实现，可能影响聚合查询性能"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-upd_noidx1-notrx-socket",
+      "reason": "更新操作可能触发范围扫描，变更影响动态范围迭代器初始化，可能影响更新操作的扫描效率"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx",
+      "reason": "部分选择查询，变更影响索引范围扫描和ROR联合扫描，可能影响选择性和扫描性能"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "聚合查询使用范围扫描，变更影响GROUP_MIN_MAX选择器，可能影响最小/最大聚合性能"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "大范围扫描测试，变更影响范围扫描和ROR交集扫描的初始化，可能影响大范围查询性能"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-p_sel10-upd_noidx1-trx-socket",
+      "reason": "更新与选择结合，变更影响索引合并和范围扫描迭代器，可能影响复杂操作性能"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "有序范围查询，变更特别影响ROR扫描的last_rowid操作，可能影响有序检索效率"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "高选择性查询，变更影响跳过扫描和范围优化，可能影响高选择性索引扫描性能"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-notrx",
+      "reason": "中等范围扫描，变更影响动态范围迭代器，可能影响不同范围大小的扫描性能"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-notrx-socket",
+      "reason": "读写混合负载，变更影响多个范围优化器组件，可能影响整体查询执行计划性能"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "有序大范围查询，变更影响ROR扫描的Read和Init函数，可能影响有序数据检索性能"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-upd_noidx1-notrx",
+      "reason": "无索引更新，可能依赖范围扫描，变更影响快速选择迭代器，可能影响扫描和更新性能"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-upd_noidx1-notrx-socket",
+      "reason": "聚合与更新结合，变更影响GROUP_MIN_MAX和范围扫描，可能影响混合工作负载性能"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "高选择性更新，变更影响索引合并和范围扫描，可能影响选择性更新操作的扫描效率"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "Zipfian分布范围查询，变更影响范围扫描和ROR实现，可能影响非均匀数据分布的扫描性能"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only1000-notrx-socket",
+      "reason": "插入操作可能涉及范围检查，变更影响范围优化器，可能影响插入性能如果使用范围条件"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-trx-socket",
+      "reason": "事务中的范围查询，变更影响动态范围迭代器，可能影响事务内扫描性能"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-notrx-socket",
+      "reason": "Pareto分布查询，变更影响范围优化器的多个组件，可能影响偏态数据查询性能"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize10-notrx-socket",
+      "reason": "小范围扫描，变更影响ROR和索引合并，可能影响小范围查询的迭代器性能"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "低选择性更新，变更影响范围扫描初始化，可能影响全扫描或低选择性操作的性能"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "大范围选择查询，变更影响跳过扫描和范围扫描，可能影响大范围数据检索效率"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-trx",
+      "reason": "事务中的Zipfian查询，变更影响范围优化器，可能影响事务内非均匀分布查询性能"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-upd_noidx1-trx-socket",
+      "reason": "更新操作中的范围扫描，变更影响动态范围迭代器，可能影响更新查询的扫描部分"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "低选择性Pareto更新，变更影响索引合并和GROUP_MIN_MAX，可能影响复杂更新性能"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-sum_ranges1-Rsize100-notrx-socket",
+      "reason": "聚合范围查询，变更影响GROUP_MIN_MAX选择器，可能影响聚合计算中的扫描性能"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-trx",
+      "reason": "中等选择性查询，变更影响范围扫描和ROR联合，可能影响一般查询性能"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-trx",
+      "reason": "事务中的Pareto查询，变更影响多个范围优化器函数，可能影响事务处理中的扫描效率"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-upd_insdel1-notrx-socket",
+      "reason": "混合操作负载，变更影响范围迭代器，可能影响插入、删除和更新中的范围扫描性能"
+    }
+  ]
+}

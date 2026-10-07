@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx",
+      "reason": "该变更将查询规划从QUICK_SELECT_I对象转移到TRP（Table Read Plan）对象，核心函数test_quick_select()现在返回TRP而非quick。此测试用例涉及大量范围扫描（range scan）和预处理语句（PS），其性能高度依赖于范围优化器的规划效率，因此最可能受到规划阶段重构的影响。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "该变更移除了QUICK_SELECT_I中的成本和行数估算等规划成员，并将其转移到TRP中。此测试用例包含更新操作且不使用索引（upd_noidx1），其执行计划的选择（如是否使用范围扫描）对规划器的成本估算非常敏感，因此可能因规划逻辑变化而产生性能退化。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "该变更加强了TRP作为纯规划对象、QUICK作为纯执行对象的分离。此测试用例涉及聚合求和（sum_ranges1）和范围扫描，在非事务模式下执行，其查询计划的生成（特别是group_min_max等访问路径）直接受到TRP相关类（如TRP_GROUP_MIN_MAX）修改的影响，因此风险较高。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "代码变更涉及多个TRP子类（如TRP_RANGE, TRP_INDEX_MERGE）的add_keys_and_lengths和make_quick方法的修改。此测试用例使用帕累托分布、范围扫描（s_ranges1）和较大的结果集大小（Rsize1000），其执行路径的构建和键长度计算会调用这些被修改的方法，故可能受到影响。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-ins_only1000-notrx-socket",
+      "reason": "虽然主要影响读操作，但写操作的执行计划也可能依赖相同的规划器逻辑来评估条件。此测试用例为高并发插入场景，若其WHERE条件触发了范围优化器，则新的TRP规划流程可能间接影响其解析和准备阶段的性能。"
+    }
+  ]
+}

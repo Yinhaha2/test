@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "该测试用例涉及读写混合操作和性能模式（ps）监控，代码变更改进了LOCK_TIME的计算和性能模式更新机制，可能影响锁等待时间的统计和性能监控数据准确性。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx",
+      "reason": "该测试用例包含事务（trx）操作和性能模式监控，代码变更优化了锁时间累积计算和性能模式更新，可能影响事务中锁等待时间的记录和性能数据。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "该测试用例涉及均匀分布读写、事务和性能模式，代码变更修复了LOCK_TIME在性能模式和慢日志中的不一致问题，可能影响锁时间统计和性能监控。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "该测试用例包含只读操作、性能模式和事务，代码变更改进了锁时间计算以包括所有表锁和数据锁，可能影响查询执行时间和性能数据准确性。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "该测试用例涉及Zipfian分布读写、性能模式和事务，代码变更重构了锁时间维护逻辑，可能引入性能开销或影响锁等待时间的报告。"
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "该测试用例涉及范围扫描（range scan）和分区选择，而代码变更正是将范围优化器从TABLE_READ_PLAN改为返回AccessPath，直接影响范围扫描的执行路径和性能。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "此测试用例使用有序范围扫描（ord_ranges），依赖于范围优化器生成的访问路径。代码变更改变了访问路径的创建方式，可能影响其性能表现。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "该测试用例涉及目标范围扫描（dst_ranges），其查询计划依赖于范围优化器输出的访问路径结构，而本次变更重构了访问路径的生成逻辑，可能导致性能变化。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-trx",
+      "reason": "读写混合负载中包含范围查询，且使用预处理语句（ps）。由于AccessPath的引入改变了执行计划的构建方式，可能影响事务中的查询性能。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "聚合范围查询（sum_ranges）依赖优化器生成高效的访问路径。AccessPath的引入作为新抽象层，可能改变成本估算或执行流程，影响性能。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize1000-trx",
+      "reason": "高并发下大结果集查询（Rsize1000）对访问路径效率敏感。AccessPath封装TRP可能导致额外开销，尤其在事务环境下。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "更新操作无索引支持时会退化为全表扫描或范围扫描。AccessPath结构变更可能影响此类场景下的执行计划选择与性能。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize100-trx",
+      "reason": "中等大小结果集的范围查询在事务中执行，受查询计划构建影响较大。AccessPath作为新的执行计划载体，可能引入轻微延迟。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "有序范围扫描结合大结果集返回，高度依赖优化器生成最优访问路径。AccessPath的引入虽为薄层包装，但仍可能扰动执行性能。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only1000-notrx-socket",
+      "reason": "虽然以插入为主，但预处理语句上下文仍需解析和优化查询计划。AccessPath变更可能间接影响准备阶段的性能。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "短范围扫描（s_ranges）通常期望快速响应。AccessPath新增间接层可能增加微小延迟，对高频短查询影响显著。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "大规模聚合范围查询对执行路径效率极为敏感。AccessPath替换原有TRP直接暴露模式，可能影响迭代器初始化性能。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx",
+      "reason": "选择率较高且无索引更新的场景下，优化器可能选择范围扫描进行定位。AccessPath变更可能影响此类访问方法的选择与执行效率。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx-socket",
+      "reason": "大结果集返回在事务中通过socket执行，涉及网络与执行层协同。AccessPath结构变化可能影响行提取性能。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize100-notrx",
+      "reason": "目标范围扫描结合中等结果集，其执行计划依赖range_optimizer输出。AccessPath作为新接口可能改变调试信息或内部行为。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-upd_noidx1-notrx",
+      "reason": "无索引更新操作可能触发基于范围的删除+插入。AccessPath变更影响底层访问路径创建，进而影响整体DML性能。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-upd_noidx1-trx-socket",
+      "reason": "尽管是只读工作负载名称，但upd_noidx1暗示可能有更新逻辑。若涉及范围扫描，则受AccessPath变更直接影响。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "帕累托分布下大规模聚合范围查询，数据局部性较强。AccessPath封装可能轻微影响缓存友好性或迭代器跳转效率。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-upd_noidx1-trx",
+      "reason": "低选择率无索引更新，优化器更倾向使用范围扫描精确定位。AccessPath变更可能影响此类精确访问的性能稳定性。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "有序范围扫描要求高效遍历索引。AccessPath作为新抽象可能引入函数调用开销，影响连续读取性能。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize100-notrx-socket",
+      "reason": "短范围小结果集查询频繁发生，对执行路径轻量化要求高。AccessPath的引入即使为薄层也可能累积可观测延迟。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-ins_only1-trx",
+      "reason": "插入操作虽不直接使用范围扫描，但其执行计划构建过程仍需处理AccessPath相关逻辑，可能间接受影响。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize100-trx",
+      "reason": "中等结果集返回在事务中执行，查询计划稳定性至关重要。AccessPath变更可能扰动执行器与优化器交互细节。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-trx",
+      "reason": "均匀分布下中等结果集查询，常用于衡量系统吞吐。AccessPath作为新访问路径表示，可能影响结果集生成速度。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx",
+      "reason": "10%选择率更新操作可能触发范围扫描。AccessPath变更影响QEP_TAB如何获取range_scan信息，从而影响执行性能。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx",
+      "reason": "大结果集返回在事务中执行，需多次调用访问路径接口。AccessPath新增间接层可能放大每次调用的开销。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize100-notrx",
+      "reason": "有序范围扫描返回百条记录，典型OLAP类查询。AccessPath变更可能影响排序合并或流式输出性能。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-upd_insdel1-trx",
+      "reason": "复杂更新涉及插入删除，可能依赖范围扫描定位旧记录。AccessPath结构变化影响底层访问方法初始化性能。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "目标范围大结果集查询，高度依赖优化器生成高效访问路径。AccessPath作为新入口点可能改变执行流程。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx",
+      "reason": "高选择性更新操作常使用范围扫描。AccessPath替代TRP成为主要通信机制，直接影响此类DML语句的执行效率。"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例涉及范围扫描和索引合并操作，而代码变更将TRP_INDEX_MERGE转换为原生AccessPath，并影响EXPLAIN ANALYZE的输出结构。这可能导致索引合并子迭代器的可见性和计时方式发生变化，从而影响性能表现。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "此测试用例使用pareto分布和dst_ranges1查询模式，很可能触发索引合并(range union)优化策略。由于代码修改了TRP_INDEX_MERGE的实现方式并改变了其在EXPLAIN中的展示形式，可能会影响查询执行计划的选择和性能。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "虽然主要涉及更新操作，但由于其使用zipfian分布和ps查询模式，在读取阶段仍可能触发索引合并优化。TRP_INDEX_MERGE到AccessPath的转换可能影响读取路径的性能，特别是在需要合并多个索引扫描结果时。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例执行sum聚合操作且数据分布均匀，可能会利用索引合并来优化多范围扫描。代码变更中对index_merge相关函数的修改可能影响此类查询的执行效率，特别是当需要合并多个索引扫描结果进行聚合时。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize100-trx",
+      "reason": "此测试用例使用zipfian分布和固定结果集大小限制，常用于测试范围扫描性能。由于变更影响了索引合并访问路径的创建和解释器输出，可能间接影响这类范围查询的优化决策和执行性能。"
+    }
+  ]
+}

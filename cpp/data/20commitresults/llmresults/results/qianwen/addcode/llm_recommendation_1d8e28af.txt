@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试涉及复杂查询中的ORDER BY和子查询，与find_order_in_list和clean_up_after_removal的修改直接相关，可能影响性能或行为"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下带范围扫描的只读事务，涉及ORDER BY子句处理，受find_order_in_list逻辑变更影响"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布下的s_range查询，涉及排序和子查询处理路径，受order list清理逻辑变更影响"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "sum聚合操作结合子查询和排序，Item_sum::clean_up_after_removal被修改，可能影响性能"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下sum聚合与排序组合，涉及Item_sum清理逻辑，受代码变更影响"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "uniform分布下sum聚合与排序，触发Item_sum和子查询清理路径，可能受影响"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "distinct范围查询结合子查询，涉及ORDER BY和item清理，受find_order_in_list变更影响"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto下distinct+排序查询，涉及order list item替换和清理，受修复逻辑直接影响"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "uniform下distinct+排序，调用find_order_in_list和clean_up_after_removal，可能受影响"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "明确包含ORDER BY的查询场景，直接使用find_order_in_list，是变更的核心路径"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下ORDER BY查询，频繁触发order list解析和item清理，受变更影响大"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "uniform下ORDER BY查询，属于find_order_in_list的主要使用场景，可能受影响"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "读写混合事务中带子查询的选择操作，涉及子查询unit的生命周期管理，受清理上下文变更影响"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-trx-socket",
+      "reason": "pareto下读写事务带子查询，可能涉及多个query block合并与清理，受context传递影响"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-trx-socket",
+      "reason": "uniform下读写事务，子查询在select list中，受Item_subselect::clean_up_after_removal变更影响"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx-socket",
+      "reason": "大结果集只读事务，涉及排序和子查询处理，受order item清理逻辑变更影响"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize1000-trx-socket",
+      "reason": "pareto下大结果集查询，可能触发复杂的order list处理和item清理"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx-socket",
+      "reason": "uniform下大结果集查询，涉及排序和子查询，受find_order_in_list变更影响"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-trx-socket",
+      "reason": "普通只读事务但使用prepared statement，涉及查询解析和清理路径，可能受影响"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-trx-socket",
+      "reason": "pareto分布下PS只读事务，执行计划可能涉及子查询和排序，受变更影响"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-trx-socket",
+      "reason": "uniform下PS只读事务，常见于复杂查询场景，可能触发被修改的清理逻辑"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-trx-socket",
+      "reason": "读写事务中使用PS，可能包含子查询和ORDER BY，是变更场景的典型代表"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-trx-socket",
+      "reason": "pareto下读写PS事务，涉及多query block和子查询清理，受context变更影响"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "uniform下读写PS事务，子查询在更新或选择中，受Item_subselect清理逻辑变更影响"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-notrx-socket",
+      "reason": "sum聚合与范围查询结合，涉及Item_sum清理，而Item_sum::clean_up_after_removal被简化"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-notrx-socket",
+      "reason": "pareto下sum聚合查询，触发Item_sum清理路径，受代码变更影响"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "uniform下sum聚合，Item_sum清理逻辑变更可能影响性能或资源释放"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-notrx-socket",
+      "reason": "s_range查询涉及排序，直接调用find_order_in_list，是变更的核心函数"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-notrx-socket",
+      "reason": "pareto下s_range查询，频繁使用order list处理，受find_order_in_list修复影响"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-notrx-socket",
+      "reason": "uniform下s_range查询，属于ORDER BY处理的典型场景，受本次提交的逻辑变更影响"
+    }
+  ]
+}

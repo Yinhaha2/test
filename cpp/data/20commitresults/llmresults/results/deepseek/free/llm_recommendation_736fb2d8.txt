@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "该测试用例涉及范围扫描和索引扫描操作，代码变更中大量修改了IndexRangeScanIterator及其相关函数，可能直接影响范围查询性能。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "测试用例包含有序范围查询，变更中涉及IndexRangeScanIterator和ReverseIndexRangeScanIterator的重命名和实现调整，可能影响排序范围扫描性能。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "读写混合负载测试，变更影响多个索引扫描迭代器（如IndexSkipScanIterator、GroupIndexSkipScanIterator），可能在高并发下引发性能退化。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "涉及不同范围大小的查询，代码变更中GeometryIndexRangeScanIterator和索引合并相关类被重命名，可能影响特定数据分布的扫描效率。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-upd_noidx1-notrx",
+      "reason": "更新操作测试，变更影响RowIDIntersectionIterator和RowIDUnionIterator等行迭代器，可能在更新过程中因迭代器逻辑变化导致性能下降。"
+    }
+  ]
+}

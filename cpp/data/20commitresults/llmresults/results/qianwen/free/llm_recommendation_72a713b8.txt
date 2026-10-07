@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "该变更涉及功能索引（functional index）在存储函数内SELECT查询中的使用问题，回滚后可能导致原本可利用的函数索引无法被优化器识别。此测试用例包含大量带表达式的范围查询和聚合操作，最可能因索引失效而导致性能退化。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-notrx-socket",
+      "reason": "该测试用例为只读工作负载，使用prepared statement并涉及求和范围查询，与变更中提到的在存储函数内通过表达式条件访问功能索引的场景相似，回滚后可能导致执行计划变差，影响查询性能。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "Pareto分布下带有sum范围查询的只读负载，常依赖表达式索引进行高效访问。由于代码变更撤销了对功能索引的支持增强，此类查询可能不再使用索引，导致全表扫描风险上升，性能下降明显。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例涉及选择性范围查询，若其谓词包含表达式或JSON提取函数等构造，则可能依赖功能索引加速。变更回滚后这些索引可能不被使用，从而显著增加I/O和响应时间。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "Zipfian分布模拟热点数据访问，结合s_ranges查询模式，通常用于检测索引有效性。由于原变更修复的是功能索引忽略问题，回滚后在此类高选择性查询中可能导致索引未命中，进而引发性能退化。"
+    }
+  ]
+}

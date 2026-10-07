@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "变更涉及索引合并优化器路径转换，该测试用例使用ORDER BY范围查询，可能触发索引合并执行计划，变更可能影响查询性能和EXPLAIN输出"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "帕累托分布下的有序范围查询，索引合并路径变更可能影响查询优化器选择和执行性能"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布的有序范围查询，TRP_INDEX_MERGE转换为原生AccessPath可能改变查询执行计划"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "小范围分布式查询，索引合并优化器变更可能影响多索引扫描的合并逻辑"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "大范围分布式查询，AccessPath转换可能影响索引合并的执行效率和资源消耗"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize10-notrx-socket",
+      "reason": "Zipfian分布下的小范围分布式查询，索引合并子迭代器可见性变更可能影响查询分析"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "中等范围分布式查询，EXPLAIN ANALYZE时序分离功能可能影响性能监控准确性"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-notrx-socket",
+      "reason": "通用分布式范围查询，索引合并计划生成逻辑变更可能导致性能回归"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-dst_ranges1-notrx",
+      "reason": "Zipfian分布式查询，QUICK_INDEX_MERGE_SELECT构造函数变更可能影响迭代器初始化"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-dst_ranges1-Rsize1000-notrx",
+      "reason": "大范围分布式扫描，range_optimizer模块变更可能影响索引合并成本计算"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "帕累托分布中等范围查询，索引合并跟踪信息输出变更可能影响调试和分析"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "Zipfian分布中等范围查询，TRP_INDEX_MERGE方法实现变更可能影响查询执行稳定性"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "均匀分布中等范围查询，索引合并计划转储功能变更可能影响问题诊断"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-dst_ranges1-notrx-socket",
+      "reason": "帕累托通用分布式查询，get_best_disjunct_quick函数变更可能影响最优计划选择"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "Zipfian大范围分布式查询，索引合并键使用检查逻辑变更可能影响查询正确性"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-dst_ranges1-notrx",
+      "reason": "均匀通用分布式查询，索引合并字段使用分析变更可能影响查询优化"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "帕累托大范围分布式查询，索引合并键和长度添加逻辑变更可能影响执行计划生成"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-dst_ranges1-Rsize10-notrx",
+      "reason": "Zipfian小范围分布式查询，索引合并信息字符串处理变更可能影响EXPLAIN输出"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-dst_ranges1-Rsize10-notrx-socket",
+      "reason": "均匀小范围分布式查询，索引合并计划转储功能变更可能影响开发调试"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-dst_ranges1-Rsize10-notrx-socket",
+      "reason": "帕累托小范围分布式查询，索引合并快速计划生成逻辑变更可能影响查询响应时间"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "Zipfian分布读写混合查询，索引合并优化器变更可能影响并发性能"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-notrx-socket",
+      "reason": "帕累托分布读写查询，索引合并执行路径变更可能影响事务处理效率"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "均匀分布事务性查询，索引合并子迭代器时序分离可能影响事务一致性"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "均匀分布大范围事务查询，索引合并成本模型变更可能影响查询优化器决策"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-trx-socket",
+      "reason": "帕累托分布事务查询，索引合并EXPLAIN输出变更可能影响查询分析工具"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-trx-socket",
+      "reason": "Zipfian分布事务查询，索引合并迭代器创建逻辑变更可能影响查询执行路径"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-trx",
+      "reason": "Zipfian分布读写事务，索引合并计划优化变更可能影响系统吞吐量"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-trx",
+      "reason": "帕累托分布读写事务，索引合并资源管理变更可能影响内存使用效率"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-trx-socket",
+      "reason": "均匀分布只读事务，索引合并执行器变更可能影响查询延迟"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx",
+      "reason": "均匀分布读写事务，索引合并连接优化器集成变更可能影响复杂查询性能"
+    }
+  ]
+}

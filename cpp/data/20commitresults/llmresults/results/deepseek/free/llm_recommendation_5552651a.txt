@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "该测试用例涉及范围扫描和事务处理，代码变更移除了TABLE_READ_PLAN结构，可能影响范围优化器的执行路径，导致性能退化。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "用例包含有序范围扫描，变更影响索引合并和范围优化器函数，可能改变查询计划生成，增加执行时间。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "读写混合负载，变更涉及查询优化器和执行器函数，移除TRP结构可能引入额外开销，影响整体性能。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "使用Pareto分布和范围查询，代码变更影响分区修剪和范围扫描，可能导致扫描效率下降。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx",
+      "reason": "事务性更新操作，变更影响删除和更新路径中的范围优化器调用，可能增加锁竞争和响应时间。"
+    }
+  ]
+}

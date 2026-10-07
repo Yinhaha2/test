@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "该变更涉及行迭代器（row iterators）的核心执行逻辑，特别是ref和EQRef访问方法的读取与初始化。使用预编译语句（ps）和选择性更新（p_sel）的OLTP写入负载会频繁触发这些迭代器路径，因此性能退化风险最高。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize100-trx",
+      "reason": "只读工作负载依赖高效的索引查找（如ConstIterator、EQRefIterator），而本次变更重构了这些关键迭代器的实现位置和调用链。虽然功能不变，但目录结构调整可能导致间接调用开销增加，影响点查性能。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-trx",
+      "reason": "pareto分布下热点行访问更集中，eq_ref和ref访问路径被高频使用。迭代器代码移动可能影响函数内联或缓存局部性，从而对这类高竞争场景产生性能影响。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-notrx-socket",
+      "reason": "范围查询虽不直接使用eq_ref，但其执行计划中可能包含ref访问子路径（如物化临时表后的ref join）。迭代器统一迁移后，复合执行路径的协调逻辑变化可能带来间接性能波动。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only1-trx-socket",
+      "reason": "尽管是插入为主，但在ps模式下仍需执行计划解析和迭代器创建。迭代器模块重组可能影响初始化路径（如create_table_access_path），进而轻微影响整体执行准备时间。"
+    }
+  ]
+}

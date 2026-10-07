@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-notrx-socket",
+      "reason": "该变更移除了TABLE_READ_PLAN结构及其相关引用，主要影响范围扫描和查询执行路径的生成。此测试用例涉及范围扫描(sum_ranges)和PS预编译语句，直接依赖于范围优化器组件，因此最可能受到内部访问路径重构的影响。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "变更涉及range_optimizer和access path相关代码，特别是get_best_disjunct_quick等函数。该测试用例使用s_ranges范围查询且数据分布为uniform，高度依赖范围优化器决策，因此性能可能受到影响。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "虽然主要是读操作受影响，但写操作中涉及索引更新且使用PS协议。由于变更影响查询执行计划中的访问路径表示方式，可能导致执行器与优化器交互变化，间接影响更新性能。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例使用有序范围扫描(ord_ranges)和pareto分布，其执行计划依赖range_scan路径选择。代码变更中修改了range_scan相关的调试输出和访问路径处理逻辑，可能影响此类查询的执行效率。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "dst_ranges类型查询依赖动态范围扫描机制，而变更涉及DynamicRangeIterator::Init函数以及range_scan指针的处理，可能影响此类分布式范围查询的性能表现。"
+    }
+  ]
+}

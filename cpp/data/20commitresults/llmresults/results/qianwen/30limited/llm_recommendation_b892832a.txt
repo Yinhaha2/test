@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试涉及分组聚合和范围扫描，与TRP_GROUP_MIN_MAX转换为AccessPath直接相关，可能影响索引跳扫性能。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "使用zipfian分布进行聚合查询，高度依赖索引跳扫优化，此次变更直接影响GROUP_MIN_MAX路径生成。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下分组聚合操作频繁使用group index skip scan，变更后执行计划构造方式改变可能导致性能波动。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize100-notrx-socket",
+      "reason": "中等规模结果集的sum聚合，依赖group min/max优化器路径，新AccessPath实现可能影响迭代器创建效率。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize100-notrx-socket",
+      "reason": "zipfian数据分布下的聚合查询对索引跳扫敏感，AccessPath重构可能改变访问路径成本估算。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize100-notrx-socket",
+      "reason": "pareto分布+聚合操作组合高度依赖group index skip scan优化，路径模型变更可能引入额外开销。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize10-notrx-socket",
+      "reason": "小结果集聚合仍需经过group min/max优化流程，AccessPath转换可能影响初始化延迟。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize10-notrx-socket",
+      "reason": "高倾斜数据上的轻量聚合，其执行路径由TRP_GROUP_MIN_MAX转为原生AccessPath，可能影响启动时间。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize10-notrx-socket",
+      "reason": "pareto分布下极小结果集聚合，路径变更可能导致批处理模式启用逻辑变化，影响吞吐。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "去重场景常触发deduplication with index skip scan，本次重构涉及此类访问路径输出格式变更。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "高基数去重操作依赖索引跳扫，在AccessPath统一模型下可能改变range扫描行为。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下大规模去重，其执行计划中的index skip scan now uses new AccessPath structure, affecting performance."
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "中等规模去重操作受AccessPath创建逻辑变更影响，特别是CreateIteratorFromAccessPath调用路径修改。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "zipfian分布下中等去重负载，其执行路径从TRP_WRAPPER迁移至GROUP_INDEX_SKIP_SCAN，可能影响内存管理。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "pareto分布中等去重，路径变更可能导致临时表构建方式变化，影响响应时间。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize10-notrx-socket",
+      "reason": "小规模去重虽数据量少，但路径变更会影响迭代器初始化开销，尤其在高频请求场景。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize10-notrx-socket",
+      "reason": "高倾斜小集合去重，其执行路径变更可能导致索引定位精度下降或提升，需验证性能稳定性。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize10-notrx-socket",
+      "reason": "pareto小集合去重，AccessPath抽象层变化可能影响谓词下推效果，进而影响过滤效率。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "排序范围查询常伴随grouping操作，变更后的AccessPath结构影响排序与跳扫协同机制。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "zipfian排序范围查询依赖高效索引跳扫，新AccessPath实现可能改变扫描边界计算逻辑。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto排序范围查询在group skip scan路径上运行，AccessPath重构可能影响多段扫描合并效率。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize100-notrx-socket",
+      "reason": "中等排序范围查询受AccessPath参数传递方式变更影响，特别是key_infix_ranges等结构体传递。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize100-notrx-socket",
+      "reason": "zipfian中等排序查询，其执行路径依赖quick_prefix_query_block构建，该部分已被重构。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize100-notrx-socket",
+      "reason": "pareto中等排序查询，AccessPath中GroupIndexSkipScanParameters引用方式变更可能影响性能。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize10-notrx-socket",
+      "reason": "小排序范围查询虽轻量，但路径变更影响iterator reset和reuse逻辑，可能增加CPU开销。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize10-notrx-socket",
+      "reason": "高倾斜小排序查询，其执行路径变更可能导致索引页访问模式变化，影响缓存命中率。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize10-notrx-socket",
+      "reason": "pareto小排序查询，AccessPath统一化可能引入额外虚函数调用开销，影响短查询延迟。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "有序范围扫描常作为grouping前置步骤，AccessPath变更影响range生成逻辑（如PrintRanges修改）。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "zipfian有序范围查询依赖精确range界定，ExplainAccessPath变更可能影响调试信息一致性。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto有序范围查询结合group skip scan，路径变更可能影响multi-range scanning协调机制。"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-Prepare_10M_8tab-InnoDB",
+      "reason": "代码变更涉及prepared statement在第二次执行时因Item_cache对象生命周期问题导致的崩溃。该测试用例明确使用预处理语句，最可能暴露此类问题，且修复后行为变化（错误变警告）直接影响其执行结果和性能稳定性。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-Prepare_10Mx8tab-InnoDB",
+      "reason": "与Prepare_10M_8tab-InnoDB类似，但数据规模更大（x8tab），更可能放大因比较器缓存重建或类型转换引发的性能退化，尤其是在ROLLUP或窗口函数场景下。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-Prepare_10M_8tab-MyISAM",
+      "reason": "虽然存储引擎不同，但prepared statement的解析和优化逻辑共享相同代码路径。变更影响的是查询解析阶段的set_cmp_func调用时机，因此MyISAM下的预处理语句同样可能受到影响。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-Prepare_10Mx8tab-MyISAM",
+      "reason": "大规模预处理语句测试，结合MyISAM引擎，用于验证变更在不同引擎和负载下的兼容性与性能影响，尤其关注ROLLUP相关操作的行为一致性。"
+    }
+  ]
+}

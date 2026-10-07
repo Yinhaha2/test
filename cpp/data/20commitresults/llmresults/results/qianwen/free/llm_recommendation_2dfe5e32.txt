@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "该测试用例涉及PS（Prepared Statement）和选择性读取操作，直接依赖行迭代器的执行路径。代码变更移动并重构了多个行迭代器实现（如EQRefIterator、RefOrNullIterator等），可能影响查询执行性能，尤其是在事务和索引查找场景下。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize100-trx",
+      "reason": "只读工作负载中大量使用行迭代器进行数据检索，特别是范围扫描和索引访问。此次变更集中调整了ref_row_iterators.cc中的多个迭代器初始化和读取逻辑（如DynamicRangeIterator::Init, Read），可能对范围查询性能产生影响。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-trx",
+      "reason": "更新和插入操作频繁使用表访问路径和迭代器创建（create_table_access_path被修改）。此测试用例使用pareto分布模拟热点数据访问，结合PS和事务，高度依赖迭代器效率，任何初始化开销增加都可能导致性能退化。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-notrx-socket",
+      "reason": "非事务模式下的点查和范围查询依赖ConstIterator、EQRefIterator等实现。这些迭代器的构造函数和Read方法在本次变更中被迁移和修改，可能影响无事务场景下的响应时间和吞吐量。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "读写混合负载对迭代器的稳定性和性能敏感。init_table_iterator和create_table_access_path函数被修改，这两个函数是构建执行计划的关键入口，其变更可能影响整体执行引擎性能，特别是在高并发socket连接场景下。"
+    }
+  ]
+}

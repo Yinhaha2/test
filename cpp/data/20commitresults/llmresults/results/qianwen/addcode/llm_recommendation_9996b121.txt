@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "该测试用例涉及多索引范围扫描和交集操作，而代码变更将TRP_ROR_INTERSECT转换为原生AccessPath，可能影响其执行计划生成和性能。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "此测试用例使用了索引合并（index_merge）和行ID有序检索，与变更中涉及的rowid_ordered_retrieval_plan模块直接相关，可能受到新AccessPath结构的影响。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "该测试用例包含复杂的范围查询和排序需求，依赖于range_optimizer中的ROR_INTERSECT逻辑，此次重构可能改变其访问路径选择策略。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-trx",
+      "reason": "更新操作结合了选择性过滤，在存在多个可用索引时会触发索引合并或ROR_INTERSECT优化，因此受AccessPath模型变更影响较大。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx",
+      "reason": "聚合查询配合范围扫描容易触发ROR_INTERSECT访问路径，且explain输出格式变化会影响此类只读分析型查询的执行计划可见性。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize100-notrx",
+      "reason": "分布不均的数据访问模式下更可能使用ROR_INTERSECT来组合多个索引扫描，本次AccessPath重构直接影响其迭代器创建过程。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize100-trx",
+      "reason": "高选择性的点查与范围扫描混合场景常利用ROR_INTERSECT提升效率，变更后新的AccessPath结构可能导致成本估算偏差。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-ins_only1000-notrx",
+      "reason": "虽然以插入为主，但后续读取可能涉及复杂条件过滤，若启用索引合并则会经过被修改的CreateIteratorFromAccessPath流程。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "有序范围扫描结合多索引访问是ROR_INTERSECT的典型应用场景，且explain_access_path.cc的修改会影响其执行计划展示方式。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "离散范围扫描在多索引环境下易触发ROR_INTERSECT，且变更中add_keys_and_lengths_index_merge函数调整可能影响键长度计算。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-upd_noidx1-trx",
+      "reason": "中等选择率的更新操作可能触发索引合并优化，而TRP_ROR_INTERSECT::make_quick的重构可能影响快速选择器构建性能。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "大规模聚合查询若走ROR_INTERSECT路径，则其子迭代器现在可在EXPLAIN ANALYZE中单独计时，影响性能观测结果。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "稀疏数据分布下的范围查询更依赖高效索引组合机制，此次AccessPath层级结构调整可能带来执行计划变动。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-trx",
+      "reason": "典型的读写混合负载，当WHERE条件涉及多个字段时可能激活ROR_INTERSECT，其转换为原生AccessPath会影响整体执行效率。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-trx",
+      "reason": "固定大小结果集的查询常通过索引交集优化访问路径，get_best_ror_intersect函数的修改可能影响最优路径决策。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-upd_noidx1-trx",
+      "reason": "无索引更新前的条件评估可能采用ROR_INTERSECT进行预筛选，变更后的AccessPath结构可能影响谓词下推行为。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize100-trx",
+      "reason": "帕累托分布下热点数据访问频繁，系统倾向于使用ROR_INTERSECT提高检索效率，重构后需验证性能稳定性。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only1-trx",
+      "reason": "单条插入虽简单，但若存在覆盖索引检查或二级索引维护，仍可能间接调用被修改的rowid_intersection相关函数。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "小规模离散范围查询是ROR_INTERSECT的常见用例，且trace_basic_info_rowid_intersection函数的修改会影响优化器跟踪信息。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-trx",
+      "reason": "低选择率更新操作可能触发索引交集优化以减少回表次数，make_quick函数变更可能影响查询执行初始化开销。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-p_sel10-reconnect-trx",
+      "reason": "连接重用场景下的参数化查询可能缓存执行计划，AccessPath结构变化可能导致计划失效或重新准备开销增加。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "有序范围扫描配合高基数列常使用ROR_INTERSECT，ExplainAccessPath函数增强使其子节点可独立计时，影响性能分析。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-upd_noidx1-notrx",
+      "reason": "极低选择率更新可能跳过全表扫描而直接使用ROR_INTERSECT，其AccessPath化改造可能引入额外对象构造开销。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "聚合查询在宽表上运行时若无法覆盖所有列，将依赖ROR_INTERSECT减少IO，变更后需确认是否仍能正确生成该路径。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize100-notrx",
+      "reason": "短范围扫描组合是ROR_INTERSECT的优势场景，add_keys_and_lengths_rowid_intersection函数修改可能影响键值拼接逻辑。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx",
+      "reason": "中等选择率更新结合多字段条件可能激活索引交集，其转换为原生AccessPath后可能改变资源释放行为（noclose语义）。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-notrx",
+      "reason": "无需事务的有序扫描查询若涉及多个索引合并，则会经过被重构的get_ror_union_trp路径，可能影响结果返回顺序。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize1000-trx",
+      "reason": "大结果集返回且数据偏斜时，优化器更倾向使用ROR_INTERSECT，其子迭代器现在可单独计时，影响EXPLAIN ANALYZE输出。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-notrx",
+      "reason": "非事务环境下批量更新可能频繁使用ROR_INTERSECT进行条件过滤，AccessPath模型变更可能影响内存分配模式。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx",
+      "reason": "大范围结果集查询在Zipfian分布下极易触发索引交集优化，且变更使EXPLAIN FORMAT=tree能显示内部子迭代器，影响可观测性。"
+    }
+  ]
+}

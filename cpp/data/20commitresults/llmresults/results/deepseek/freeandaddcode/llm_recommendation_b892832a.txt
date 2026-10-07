@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "该测试用例涉及SUM聚合函数和范围扫描，代码变更将TRP_GROUP_MIN_MAX转换为AccessPath，可能影响聚合查询的执行路径和性能，特别是与范围优化器相关的部分。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "变更涉及GROUP_MIN_MAX优化器路径的转换，此测试用例使用SUM聚合和Zipfian分布的范围查询，可能因路径重构导致执行计划变化和性能退化。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "测试用例包含SUM聚合和Pareto分布的范围扫描，代码变更移除了TABLE_READ_PLAN，可能影响聚合查询的索引跳过扫描优化，增加执行成本。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "涉及去重（DISTINCT）和范围查询，变更中GROUP_MIN_MAX转换可能影响去重聚合的执行效率，尤其在范围优化器模块的修改下。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "读写混合事务测试，变更影响连接优化器和执行路径创建，可能在高选择性和更新操作中引入性能波动，因AccessPath重构。"
+    }
+  ]
+}

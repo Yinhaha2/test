@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "该测试用例涉及范围扫描和事务处理，代码变更将TRP_ROR_UNION转换为原生AccessPath，直接影响ROR扫描的性能，可能导致范围扫描和行ID排序操作的性能退化。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例包含有序范围扫描，代码变更涉及ROWID_UNION的优化器路径转换，可能影响范围扫描和行ID排序的性能，导致查询执行计划变化和性能波动。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "该测试用例涉及读写混合操作和范围扫描，代码变更影响ROR扫描的迭代器创建和优化器路径处理，可能导致扫描和排序操作的性能退化。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "该测试用例包含分布式范围扫描，代码变更涉及ROWID_UNION的路径解释和遍历，可能影响范围扫描和行ID去重操作的性能。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx",
+      "reason": "该测试用例涉及部分选择和事务处理，代码变更影响ROR扫描的优化器路径转换，可能导致查询优化和行检索的性能退化。"
+    }
+  ]
+}

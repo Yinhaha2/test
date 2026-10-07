@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx",
+      "reason": "该测试用例涉及范围扫描和索引访问路径的使用，而代码变更移除了QS_TYPE_*枚举并替换为AccessPath类型，可能影响EXPLAIN输出中对range scan类型的判断逻辑，进而影响查询计划展示的准确性。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "此测试用例使用有序范围扫描（ord_ranges），依赖于range scan type的正确识别。代码中explain_extra_common函数参数从quick_type改为range_scan_type，并切换到AccessPath::Type，可能导致EXPLAIN信息生成异常或性能退化。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-trx",
+      "reason": "更新操作结合选择性过滤，在优化器中会触发range scan路径选择。由于变更涉及JOIN::test_skip_sort和best_access_path等核心优化函数，可能影响访问路径决策，导致性能波动。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "聚合查询配合范围扫描，高度依赖range scan路径的正确解析。代码删除了get_range_scan_type辅助函数，直接使用path->type，若兼容处理不当，可能导致执行计划误判。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "短范围扫描（s_ranges）场景下频繁使用index range scan，其在EXPLAIN中的显示依赖于switch语句对range_scan_type的判断。变更后使用AccessPath::INDEX_RANGE_SCAN替代QS_TYPE_RANGE，若映射错误会影响可读性和调试。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-trx",
+      "reason": "高选择性条件更新操作依赖准确的访问路径评估。sql_optimizer.cc中的test_if_skip_sort_order被修改，可能影响排序跳过优化决策，从而增加不必要的filesort开销。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "distinct范围扫描需要精确的访问路径类型识别。explain_extra_common函数调用了is_reverse_sorted_range，该逻辑与range_scan_type相关，变更后可能影响‘Using index’或‘Backward index scan’提示的正确性。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize100-trx",
+      "reason": "结果集大小受限的只读查询依赖优化器选择最优访问路径。best_access_path函数位于变更范围内，直接影响JT_INDEX_MERGE、JT_RANGE等访问方式的成本估算和选择。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only1-trx-socket",
+      "reason": "虽然以插入为主，但PS协议下的混合负载仍需解析查询计划。EXPLAIN机制的内部重构可能间接影响prepare阶段的元数据解析效率。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "有序范围扫描且大结果集返回，是典型依赖range scan优化的场景。原QS_TYPE_ROR_UNION等已被AccessPath::ROWID_UNION替代，若转换逻辑有误，会导致执行计划不优。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-trx",
+      "reason": "典型的OLTP读写混合负载，频繁执行预编译语句。其执行计划生成依赖JOIN::optimize_distinct_group_order和test_skip_sort，这些函数所在文件被修改，可能影响group/order优化行为。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx-socket",
+      "reason": "大结果集均匀分布查询，常触发索引合并或ROR扫描。代码中将QS_TYPE_INDEX_MERGE替换为AccessPath::INDEX_MERGE，若路径构建不一致，可能导致性能下降。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "帕累托分布下聚合大量数据，依赖高效的range scan访问路径。get_range_scan_type函数被移除，若其他模块仍残留旧枚举引用，可能引发断言失败或回退低效路径。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-upd_noidx1-trx-socket",
+      "reason": "无索引更新操作虽不走索引扫描，但其执行计划仍需通过EXPLAIN输出。opt_explain.cc的变更影响所有EXPLAIN语句的extra列生成，可能引入额外开销。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "高基数去重范围查询，常使用index merge或rowid intersection。原QS_TYPE_ROR_INTERSECT已替换为AccessPath::ROWID_INTERSECTION，若逻辑未完全同步，会影响访问路径选择。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-ins_only1000-notrx-socket",
+      "reason": "大批量插入操作虽非重点，但其准备阶段仍需解析SQL结构。EXPLAIN相关代码变更可能影响语法树遍历和访问路径初始化过程。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "有序范围扫描+事务环境，对执行计划稳定性要求高。explain_qep_tab函数中quick_type字段被range_scan_type取代，变量命名和语义变化可能影响调试和监控工具。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-upd_noidx1-notrx-socket",
+      "reason": "无索引更新操作本身不受影响，但其对应的EXPLAIN输出逻辑已被修改。任何涉及Extra列生成的变更都可能间接影响整体性能基准一致性。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "短范围扫描结合帕累托分布，易触发skip scan优化。代码中新增对AccessPath::INDEX_SKIP_SCAN的判断，若实现不完善，可能导致本应使用的skip scan未被启用。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-upd_noidx1-trx",
+      "reason": "中等选择率更新操作，优化器需权衡是否使用range scan。test_skip_sort函数被修改，可能影响排序消除优化的触发条件，导致多余排序操作。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "Zipfian分布下大规模聚合扫描，严重依赖高效range scan路径。AccessPath统一模型的引入若带来额外虚函数调用或分支判断，可能轻微增加CPU开销。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-trx-socket",
+      "reason": "固定小结果集查询，通常走covering index。代码中对covering index的判断逻辑（如push_extra(ET_USING_INDEX)）依赖range_scan_type值，变更后需确保语义一致。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "高选择率更新操作，优化器倾向于全表扫描或range scan。JOIN::test_skip_sort函数的修改可能影响其对排序需求的判断，进而改变访问路径选择。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-notrx-socket",
+      "reason": "有序范围扫描但无需事务保护，强调吞吐。explain_extra_common函数中关于reverse scan的判断依赖range_scan_type >= 0，变更后边界条件需验证以防误报。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-ins_only1-trx",
+      "reason": "仅插入负载，但仍需解析执行计划。EXPLAIN基础设施的重构可能影响PS协议下执行计划缓存的生成效率。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-trx",
+      "reason": "普通预编译只读查询，广泛使用各种访问路径。opt_explain.cc的多处变更影响所有EXPLAIN输出的一致性，可能造成监控系统误判。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-Rsize1000-trx",
+      "reason": "大结果集返回，常伴随临时表或filesort。optimize_distinct_group_order函数被修改，可能影响GROUP BY/ORDER BY的优化策略，导致执行计划变差。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-upd_noidx1-notrx-socket",
+      "reason": "低选择率更新，预期使用range scan。best_access_path函数逻辑变更可能影响成本估算，导致本应使用索引的查询退化为全表扫描。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize1000-trx",
+      "reason": "帕累托分布+大结果集，典型复杂查询场景。其执行计划生成深度依赖range optimizer与access path交互，本次变更正是为此重构，风险较高。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "中等选择率更新操作，处于range scan与全表扫描的临界点。test_if_skip_sort_order函数的修改可能影响其对排序需求的判断，进而改变执行计划稳定性。"
+    }
+  ]
+}

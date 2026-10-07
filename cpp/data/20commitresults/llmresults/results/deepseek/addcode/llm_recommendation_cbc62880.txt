@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "涉及GROUP BY WITH ROLLUP查询，变更影响ROLLUP解析和比较器设置，可能引起性能退化"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "包含排序和范围查询，变更影响比较函数和ROLLUP处理，可能导致性能下降"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "使用准备语句和选择查询，变更修复准备语句执行问题，可能影响性能"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "涉及聚合函数和范围查询，变更影响比较器设置，可能引起性能退化"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx",
+      "reason": "包含选择查询和事务，变更影响比较函数优化，可能导致性能波动"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "涉及范围查询和排序，变更影响ROLLUP解析，可能引起性能退化"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "使用更新和选择查询，变更影响比较器设置，可能导致性能下降"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "包含去重和范围查询，变更影响ROLLUP处理，可能引起性能退化"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "涉及准备语句查询，变更修复执行问题，可能影响性能"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-notrx-socket",
+      "reason": "使用去重查询，变更影响比较函数，可能导致性能波动"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-upd_noidx1-notrx-socket",
+      "reason": "包含更新操作，变更影响ROLLUP解析，可能引起性能退化"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-trx",
+      "reason": "涉及事务和选择查询，变更影响比较器设置，可能导致性能下降"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only1000-trx-socket",
+      "reason": "使用插入操作，变更影响ROLLUP处理，可能引起性能退化"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-upd_noidx1-trx",
+      "reason": "包含更新和选择查询，变更影响比较函数优化，可能导致性能波动"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx",
+      "reason": "涉及选择、更新和事务，变更影响ROLLUP解析，可能引起性能退化"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "使用排序和范围查询，变更影响比较器设置，可能导致性能下降"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "包含选择、更新和事务，变更影响ROLLUP处理，可能引起性能退化"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-notrx",
+      "reason": "涉及聚合函数查询，变更影响比较函数优化，可能导致性能波动"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-trx-socket",
+      "reason": "使用选择查询和事务，变更影响ROLLUP解析，可能引起性能退化"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "包含排序和范围查询，变更影响比较器设置，可能导致性能下降"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-upd_insdel1-trx-socket",
+      "reason": "涉及更新、插入、删除操作，变更影响ROLLUP处理，可能引起性能退化"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-trx",
+      "reason": "使用范围查询和事务，变更影响比较函数优化，可能导致性能波动"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-trx-socket",
+      "reason": "包含事务查询，变更影响ROLLUP解析，可能引起性能退化"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "涉及去重和范围查询，变更影响比较器设置，可能导致性能下降"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-upd_noidx1-notrx-socket",
+      "reason": "使用更新操作，变更影响ROLLUP处理，可能引起性能退化"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-notrx-socket",
+      "reason": "包含排序查询，变更影响比较函数优化，可能导致性能波动"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-notrx-socket",
+      "reason": "涉及选择查询，变更影响ROLLUP解析，可能引起性能退化"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize100-notrx-socket",
+      "reason": "使用排序和范围查询，变更影响比较器设置，可能导致性能下降"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "包含选择、更新和事务，变更影响ROLLUP处理，可能引起性能退化"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-upd_noidx1-trx-socket",
+      "reason": "涉及更新和选择查询，变更影响比较函数优化，可能导致性能波动"
+    }
+  ]
+}

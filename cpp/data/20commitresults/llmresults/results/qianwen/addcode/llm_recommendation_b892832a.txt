@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "该测试用例涉及聚合查询和范围扫描，而代码变更中TRP_GROUP_MIN_MAX被转换为AccessPath，直接影响GROUP BY和MIN/MAX的执行路径，可能导致性能退化。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "使用zipfian分布进行聚合查询，依赖group_min_max优化，此次将TRP_GROUP_MIN_MAX转为AccessPath可能影响其索引跳扫性能。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "pareto分布下聚合操作频繁，且涉及group min/max访问路径，本次重构可能改变其执行计划选择，影响性能。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "通过socket连接执行聚合范围查询，底层访问路径从TABLE_READ_PLAN迁移至AccessPath，可能引入额外开销。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "高并发场景下的聚合查询，受AccessPath统一化影响，explain输出及执行器迭代器创建逻辑已修改，可能影响性能。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto数据分布+sum聚合+大结果集，高度依赖group_index_skip_scan机制，本次重构直接替换该路径，风险极高。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "distinct范围查询结合聚合，原使用TRP_GROUP_MIN_MAX实现去重与聚合合并，现改为AccessPath需验证是否保持同等效率。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "zipfian分布下distinct聚合查询，对索引跳扫敏感，AccessPath重构后skip scan逻辑变化可能引起性能波动。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "pareto分布+distinct+大范围扫描，此类查询严重依赖group min/max优化器路径，变更后可能退化为全索引扫描。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "socket连接下执行去重聚合，访问路径变更会影响RowIterator创建方式，特别是QUICK_GROUP_MIN_MAX_SELECT构造过程。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "高基数zipfian数据上做distinct聚合，AccessPath模型变更可能导致内存分配或迭代器初始化变慢。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布+distinct+大结果集+socket传输，多层叠加使得对底层访问路径性能更敏感，重构后需重点验证。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "简单范围聚合查询，虽不显式含min/max，但优化器可能隐式使用group_min_max路径，变更后可能失效。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "zipfian分布下简单范围聚合，若存在覆盖索引则会触发index skip scan，当前重构直接影响此路径实现。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "pareto数据上的简单范围聚合，同样依赖skip scan优化，AccessPath转换可能导致成本估算偏差。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "通过socket执行s_ranges聚合，网络延迟放大任何单次查询性能下降，应优先评估AccessPath变更影响。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "高并发zipfian负载下s_ranges聚合，CreateIteratorFromAccessPath函数已被修改，直接影响执行性能。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto+s_ranges+socket组合，对执行引擎稳定性要求高，AccessPath统一化可能破坏原有优化假设。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "有序范围聚合查询，可能利用group min/max进行有序流处理，路径变更后排序行为需重新验证。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "zipfian分布下有序范围聚合，ExplainAccessPath函数已修改，explain输出变化可能反映内部执行差异。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "pareto+ord_ranges组合常用于报表类查询，依赖高效group扫描，本次重构可能影响其吞吐量。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "socket连接下有序范围聚合，远程客户端对响应时间敏感，AccessPath变更带来的微小延迟会被放大。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "高并发zipfian+有序聚合+socket，三者叠加使该场景成为性能关键路径，必须验证AccessPath迁移效果。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下最复杂的聚合场景之一，涉及排序、范围、聚合多重优化，重构后易出现性能退化。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "事务内大范围聚合查询，虽然未明确使用min/max，但优化器仍可能选择group_index_skip_scan路径。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx",
+      "reason": "事务中执行zipfian聚合，ACID特性增加执行复杂度，AccessPath变更可能影响锁管理和回滚段使用。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize1000-trx",
+      "reason": "pareto+事务+大范围扫描，资源竞争激烈，执行路径变更可能导致热点争用加剧。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx-socket",
+      "reason": "通过socket在事务中执行大范围查询，网络与事务双重开销下，任何执行层性能下降都会显著体现。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx-socket",
+      "reason": "最高压力场景之一：zipfian+事务+socket+大结果集，是检验AccessPath重构稳定性的关键用例。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize1000-trx-socket",
+      "reason": "pareto分布+事务+socket+大范围查询，综合复杂度最高，应作为回归测试重点，防止性能严重退化。"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-p_sel1-reconnect-trx-socket",
+      "reason": "该变更修复了在存储函数中使用参数时无法正确识别功能索引的问题。测试用例中包含预编译语句（ps）和参数传递（p_sel），且涉及连接操作（reconnect），最可能触发原bug场景，因此性能退化风险最高。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-p_sel1-notrx",
+      "reason": "该测试使用预编译语句并传入选择性参数（p_sel），直接模拟了存储过程中参数作为const-for-execution的场景。由于变更影响GC替换逻辑，此测试可能因索引选择变化而出现性能波动。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "读写混合负载结合预编译语句和参数化查询，在事务环境下执行。变更涉及表达式替换与索引利用，此类复杂场景下查询计划可能改变，导致性能退化风险较高。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "范围查询结合用户变量使用（隐含在ps中），变更前可能未能有效利用功能索引。修复后执行计划可能变化，影响范围扫描性能，尤其在高基数zipfian分布下表现更敏感。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize100-notrx",
+      "reason": "目标为均匀分布数据上的预编译语句范围查询，涉及动态值比较。由于修复改变了const_item到const_for_execution的判断，可能导致索引访问方式变化，从而影响性能稳定性。"
+    }
+  ]
+}

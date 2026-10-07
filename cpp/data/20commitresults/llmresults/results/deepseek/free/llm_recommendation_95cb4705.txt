@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "该测试用例涉及范围扫描和事务处理，代码变更将QUICK_SELECT_I替换为TRP，可能影响范围优化器的查询计划生成和成本估算，导致性能退化。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "测试用例包含有序范围查询，变更中TRP处理范围扫描和索引合并，可能影响排序和范围扫描的执行效率，增加性能风险。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "涉及读写操作和部分选择查询，代码变更影响查询执行器的迭代器创建和访问路径，可能导致更新和扫描操作性能下降。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "测试用例使用Pareto分布和范围查询，变更中TRP替代QUICK_SELECT_I可能影响范围优化器的行估计和扫描性能，引发退化。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-trx-socket",
+      "reason": "涉及均匀分布和低选择率的查询，代码变更影响查询计划和迭代器初始化，可能在高并发事务中导致性能不稳定。"
+    }
+  ]
+}

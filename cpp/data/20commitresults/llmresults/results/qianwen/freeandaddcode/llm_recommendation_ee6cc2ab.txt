@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "代码变更涉及索引跳跃扫描（index skip scan）的实现和EXPLAIN输出优化，该测试用例使用ps（prepared statement）和范围查询（s_ranges1），很可能触发索引跳跃扫描路径，因此最可能受到此变更影响。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例同样包含prepared statement和范围查询，pareto分布下也可能触发索引跳跃扫描，且与zipfian类似，属于高选择性查询场景，受skip scan优化直接影响。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "uniform分布下的范围查询虽然数据分布更均匀，但仍可能使用索引跳跃扫描，尤其在复合索引上进行多条件过滤时，受此次访问路径重构影响。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "dst_ranges1表示不同类型的范围扫描，结合zipfian分布和ps，可能涉及复杂的范围优化决策，而本次变更增强了EXPLAIN中对skip scan的展示，可能影响执行计划选择。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下dst_ranges1查询可能触发skip scan优化器路径，变更中对skip_scan_plan.cc的修改会影响此类查询的成本估算和访问路径生成。"
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "变更涉及ORDER BY子句处理（find_order_in_list函数），此测试用例包含排序操作（ord_ranges1），可能因clean_up_after_removal上下文传递变更影响子查询清理性能。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "包含ORDER BY操作（ord_ranges1），变更在find_order_in_list中可能影响排序项清理，涉及子查询时易触发性能退化。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "直接使用ORDER BY（ord_ranges1），变更影响排序解析和子查询清理，可能因上下文传递增加开销。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "包含DISTINCT操作（dst_ranges1），变更在Item_sum清理中简化窗口函数移除，可能影响聚合查询性能。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "涉及DISTINCT和子查询，Item_sum::clean_up_after_removal变更可能增加窗口函数清理开销。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize10-notrx-socket",
+      "reason": "DISTINCT操作与子查询结合，变更在Item_subselect和Item_sum清理中可能引入额外检查，导致性能下降。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "包含SUM聚合（sum_ranges1），Item_sum清理变更无条件移除窗口函数，可能影响聚合查询执行效率。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "SUM操作与子查询关联，变更在clean_up_after_removal中强制上下文非空，可能增加解析开销。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-sum_ranges1-Rsize100-notrx-socket",
+      "reason": "SUM聚合查询，Item_sum清理简化可能在高负载下暴露性能问题，尤其涉及嵌套子查询时。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "读写混合事务，包含子查询和更新操作，变更在find_order_in_list中可能影响ORDER BY处理，增加事务延迟。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "事务性更新与子查询，clean_up_after_removal上下文变更可能在高并发下导致锁竞争或资源清理瓶颈。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-upd_noidx1-trx-socket",
+      "reason": "只读事务含更新模拟（upd_noidx1），变更影响子查询清理路径，可能增加查询准备时间。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-upd_noidx1-notrx-socket",
+      "reason": "非事务更新操作与子查询，Item_subselect清理变更可能引入额外检查，影响查询性能。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-upd_insdel1-notrx-socket",
+      "reason": "读写操作含更新/插入/删除，变更在多个清理函数中可能增加项树遍历开销，导致性能退化。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-upd_insdel1-trx-socket",
+      "reason": "事务性混合操作，clean_up_after_removal强制上下文非空可能在高负载下增加CPU开销。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "包含范围扫描（s_ranges1）和子查询，变更在排序和聚合清理中可能影响查询优化器性能。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize100-notrx-socket",
+      "reason": "范围查询与子查询结合，find_order_in_list变更可能干扰索引使用，增加执行时间。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "高负载范围扫描，变更在项清理中可能引入冗余检查，导致响应时间增长。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "点查询（p_sel1）与事务，子查询清理变更可能在小数据量下暴露解析开销。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-trx-socket",
+      "reason": "均匀分布点查询，变更在ORDER BY处理中可能增加项比较成本，影响简单查询性能。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-trx-socket",
+      "reason": "只读事务含子查询，clean_up_after_removal上下文传递变更可能增加内存或CPU使用。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-trx-socket",
+      "reason": "事务性查询，变更在多个函数中可能降低项树处理效率，尤其涉及复杂子查询时。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-trx-socket",
+      "reason": "读写事务，帕累托分布可能放大变更影响，如排序或聚合清理中的性能波动。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "非事务子查询密集，变更在find_order_in_list和clean_up_after_removal中可能增加解析延迟。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-notrx-socket",
+      "reason": "均匀负载非事务查询，Item_sum清理简化可能在高频率聚合下产生累积性能影响。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "读写非事务操作，变更可能影响查询块合并和子查询清理，导致吞吐量下降。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-notrx-socket",
+      "reason": "均匀分布读写，clean_up_after_removal变更可能引入额外断言检查，增加错误处理开销。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-notrx-socket",
+      "reason": "帕累托分布查询，变更在项清理中可能因数据倾斜加剧性能退化风险。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-notrx-socket",
+      "reason": "读写帕累托负载，高偏斜访问模式可能放大ORDER BY或聚合清理变更的影响。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-upd_noidx1-notrx-socket",
+      "reason": "只读含更新模拟，变更在子查询和聚合清理中可能增加项遍历深度，影响并发性能。"
+    }
+  ]
+}

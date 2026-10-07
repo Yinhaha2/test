@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "涉及读写操作和性能模式(ps)监控，变更影响锁时间计算和性能模式更新，可能产生性能退化"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx",
+      "reason": "事务性读写操作使用性能模式，锁时间计算变更直接影响查询性能监控"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "高并发事务场景，锁等待时间累积计算变更可能导致性能模式数据不准确"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "均匀分布的事务操作，锁时间统计方式变更影响性能模式监控精度"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-notrx-socket",
+      "reason": "非事务性帕累托分布操作，锁机制变更可能影响查询执行效率"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-trx",
+      "reason": "选择性更新操作，锁时间累积计算变更影响事务性能表现"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-trx",
+      "reason": "Zipfian分布的事务操作，性能模式锁时间监控受代码变更直接影响"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-trx",
+      "reason": "高选择性事务操作，锁等待时间统计方式变更可能引入性能开销"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-trx-socket",
+      "reason": "均匀分布的高选择性事务，锁时间计算逻辑变更影响查询性能"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "无索引更新操作，锁竞争激烈，锁时间统计变更影响性能监控准确性"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "无索引更新事务，锁机制变更直接影响查询执行时间和资源消耗"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "帕累托分布的无索引更新，锁时间累积计算变更可能产生性能波动"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "Zipfian分布的高选择性无索引更新，锁统计方式变更影响性能模式数据"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-upd_insdel1-trx-socket",
+      "reason": "混合更新插入删除操作，锁时间计算变更影响复杂事务性能表现"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-upd_insdel1-trx-socket",
+      "reason": "帕累托分布的混合操作，锁机制重构可能引入新的性能瓶颈"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-upd_insdel1-trx-socket",
+      "reason": "Zipfian分布的混合事务，锁时间统计精度提升可能影响查询优化"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel20-upd_noidx1-trx-socket",
+      "reason": "高并发无索引更新，锁等待时间累积计算变更影响系统吞吐量"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel20-upd_noidx1-trx-socket",
+      "reason": "Zipfian分布的高并发操作，锁时间监控变更影响性能诊断准确性"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel20-upd_noidx1-trx-socket",
+      "reason": "帕累托分布的高负载场景，锁统计方式变更可能产生性能回归"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only1000-trx-socket",
+      "reason": "批量插入操作，表锁机制变更影响数据写入性能"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-ins_only1000-trx-socket",
+      "reason": "帕累托分布的批量插入，锁时间计算逻辑变更影响事务提交效率"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-ins_only1000-trx-socket",
+      "reason": "Zipfian分布的大批量插入，锁机制优化可能引入新的竞争点"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel3-upd_noidx1-trx-socket",
+      "reason": "中等选择性更新，锁时间累积统计变更影响查询响应时间"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel3-upd_noidx1-trx-socket",
+      "reason": "Zipfian分布的中等负载，性能模式锁时间监控受代码变更影响"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel3-upd_noidx1-trx-socket",
+      "reason": "帕累托分布的中等并发，锁统计精度提升可能影响系统稳定性"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-upd_idx1-notrx-socket",
+      "reason": "索引更新非事务操作，锁时间计算方式变更影响查询执行计划"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-upd_idx1-notrx-socket",
+      "reason": "Zipfian分布的索引操作，锁机制变更可能影响索引维护效率"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-upd_idx1-notrx-socket",
+      "reason": "帕累托分布的索引更新，锁时间统计变更影响查询优化器决策"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-upd_noidx1-notrx-socket",
+      "reason": "非事务性高选择性更新，锁等待时间计算变更影响系统资源使用"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-notrx-socket",
+      "reason": "Zipfian分布的非事务操作，锁时间监控精度提升可能暴露性能问题"
+    }
+  ]
+}

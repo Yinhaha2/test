@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "该测试用例涉及大量行迭代器操作（如EQRefIterator、RefIterator等），代码变更中多个迭代器的Init和Read函数被移动，可能影响查询执行路径和性能，尤其是在高并发读取场景下。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "变更涉及DynamicRangeIterator和RefOrNullIterator等迭代器，这些在Zipfian分布下的读写混合负载中频繁使用，文件移动可能导致初始化或读取路径变化，增加延迟风险。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "Pareto分布和范围查询依赖排序迭代器（如AlternativeIterator），代码将排序相关文件移动到统一目录，可能影响迭代器链的构建效率，导致性能退化。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-upd_noidx1-notrx",
+      "reason": "更新操作无索引时使用基础行迭代器（如init_table_iterator），变更中这些函数被移动，可能影响表扫描和行定位性能，尤其在均匀分布下。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "Zipfian分布下的范围扫描依赖RefIterator和DynamicRangeIterator，代码重组可能引入额外的函数调用开销，影响高负载读取性能。"
+    }
+  ]
+}

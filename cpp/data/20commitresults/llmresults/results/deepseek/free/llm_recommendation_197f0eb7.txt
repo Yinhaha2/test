@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "该测试用例涉及范围扫描和事务处理，代码变更将TRP_RANGE转换为AccessPath，可能影响范围扫描的执行路径和性能，特别是在事务上下文中。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "变更影响范围优化器和索引合并，该用例使用有序范围扫描和Zipfian分布，可能因AccessPath转换导致扫描逻辑变化，增加性能退化风险。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "读写混合负载，涉及范围扫描和索引条件，代码变更可能影响查询执行器的迭代器创建和范围处理，在非事务场景下易暴露性能问题。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "使用Pareto分布和特定范围大小，变更优化了范围扫描的EXPLAIN输出和跟踪，可能引入额外开销，影响小范围查询性能。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx",
+      "reason": "事务性读写测试，部分选择率（p_sel10）和范围扫描，AccessPath转换可能影响锁机制和扫描效率，在事务中易产生性能波动。"
+    }
+  ]
+}

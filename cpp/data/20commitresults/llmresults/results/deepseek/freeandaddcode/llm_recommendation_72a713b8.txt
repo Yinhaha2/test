@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "该测试用例涉及存储函数中的SELECT查询和函数索引使用，代码变更回滚了Bug#32427727的修复，可能导致存储函数内查询无法正确使用函数索引，从而引发全表扫描和性能退化。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx",
+      "reason": "变更影响函数索引在存储过程中的优化器处理，此测试用例包含存储过程和函数索引查询，回滚修复后可能无法利用索引优化，增加查询延迟。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "测试用例涉及函数索引和查询优化，代码变更影响Item_func::gc_subst_transformer和substitute_gc函数，可能导致生成列索引在查询中被忽略，降低读写性能。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize1000-notrx",
+      "reason": "变更影响JSON和生成列相关的索引优化，此测试用例使用生成列和查询条件，回滚修复后可能无法正确应用索引，导致过滤操作性能下降。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "涉及事务中的生成列查询，代码变更可能使优化器在事务上下文中错误处理函数索引，增加锁竞争和查询响应时间。"
+    }
+  ]
+}

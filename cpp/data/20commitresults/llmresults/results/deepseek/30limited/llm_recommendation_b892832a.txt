@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "变更涉及GROUP_MIN_MAX优化器路径转换，此测试用例包含sum聚合和范围扫描，可能直接触发新的GROUP_INDEX_SKIP_SCAN访问路径，性能退化风险高。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "Pareto分布下的sum聚合查询，变更可能影响GROUP_MIN_MAX执行计划生成，导致索引跳过扫描性能变化。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "Zipfian分布下的sum范围查询，GROUP_MIN_MAX转换可能改变优化器行为，影响聚合查询性能。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "包含去重和范围扫描，变更中涉及deduplication的索引跳过扫描修改，可能影响查询执行效率。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "Pareto分布下的去重范围查询，GROUP_MIN_MAX路径转换可能引入新的执行计划，性能风险较高。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "Zipfian分布的去重查询，变更影响索引跳过扫描实现，可能造成性能波动。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "有序范围扫描查询，GROUP_MIN_MAX优化器变更可能影响排序和分组操作性能。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "Pareto分布下的有序范围查询，访问路径重构可能改变执行计划选择，导致性能退化。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "Zipfian分布的有序查询，GROUP_MIN_MAX转换可能影响索引扫描效率，增加性能不确定性。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "简单范围扫描查询，变更涉及范围优化器核心逻辑，可能影响所有范围扫描性能。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "Pareto分布的范围扫描，GROUP_MIN_MAX路径修改可能间接影响普通范围查询优化。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "Zipfian分布的范围查询，访问路径层变更可能引入新的性能瓶颈。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-trx",
+      "reason": "读写混合事务，GROUP_MIN_MAX变更可能影响事务中的聚合查询性能，导致响应时间增加。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx",
+      "reason": "Pareto分布下的读写事务，优化器路径重构可能在高并发下引发性能问题。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-trx",
+      "reason": "Zipfian分布的读写负载，GROUP_MIN_MAX转换可能影响复杂查询执行计划稳定性。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx-socket",
+      "reason": "大范围扫描只读事务，变更可能改变索引访问方式，增加CPU或I/O开销。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize1000-trx-socket",
+      "reason": "Pareto分布的大范围查询，访问路径优化可能不适用于特定数据分布，造成性能下降。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx-socket",
+      "reason": "Zipfian分布的大范围扫描，GROUP_MIN_MAX实现变更可能引入额外计算开销。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-upd_noidx1-trx-socket",
+      "reason": "更新操作与查询混合，变更可能影响更新语句中的子查询或聚合性能。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-upd_noidx1-trx-socket",
+      "reason": "Pareto分布下的更新查询，优化器路径修改可能延长锁持有时间，影响吞吐量。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-upd_noidx1-trx-socket",
+      "reason": "Zipfian分布的更新负载，GROUP_MIN_MAX变更可能增加查询解析和执行时间。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "无事务的sum聚合查询，变更直接影响GROUP_MIN_MAX执行，性能退化风险中等。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-notrx-socket",
+      "reason": "Pareto分布的聚合查询，新访问路径可能在高基数数据下表现不佳。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-notrx-socket",
+      "reason": "Zipfian分布的聚合扫描，索引跳过扫描实现变更可能降低查询效率。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-notrx-socket",
+      "reason": "无事务读写负载，GROUP_MIN_MAX优化器变更可能影响简单查询的响应时间。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-notrx-socket",
+      "reason": "Pareto分布读写，访问路径重构可能引入额外内存或CPU开销。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "Zipfian分布读写，变更可能影响查询优化器的决策过程，导致性能波动。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-notrx-socket",
+      "reason": "去重查询，GROUP_MIN_MAX相关修改可能影响重复值处理性能。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-notrx-socket",
+      "reason": "Pareto分布去重，索引跳过扫描变更可能增加扫描成本。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-notrx-socket",
+      "reason": "Zipfian分布去重，优化器路径转换可能在高偏斜数据下引发性能问题。"
+    }
+  ]
+}

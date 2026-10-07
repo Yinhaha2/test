@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "该变更修复了CTE（公用表表达式）中临时表引用计数管理的问题，特别是在子查询被优化消除后对临时表的非法访问。此测试用例涉及准备语句（ps）、事务（trx）和选择性查询（p_sel1），很可能触发复杂的查询执行计划，包括CTE和派生表的使用，因此最可能受到该修复的影响，尤其是在临时表生命周期管理和共享机制方面。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize100-trx",
+      "reason": "该测试用例为只读工作负载，但同样使用准备语句和事务，并且具有中等结果集大小（Rsize100）。由于变更涉及临时表在多次引用时的克隆与清理逻辑，这类查询若涉及物化派生表或CTE，可能会因引用计数修正而改变性能表现，尤其在临时表复用路径上。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "虽然更新操作不直接涉及CTE，但该测试用例包含准备语句、低选择性更新且无索引，可能导致优化器生成包含派生表或物化视图的执行计划。变更影响了临时表释放时对Common_table_expr的清理，因此在复杂DML场景下可能间接影响性能稳定性。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "Pareto分布加范围扫描（s_ranges1）可能引发复杂查询重写，特别是当子查询被常量条件消除时，如提交信息所述。该场景正是变更所针对的问题路径：子查询移除导致临时表提前释放。尽管无事务，但高并发只读下多引用CTE的行为可能暴露此前的空指针问题，修复后性能应更稳定。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-trx",
+      "reason": "写入密集型测试中使用准备语句和低选择性谓词，可能触发查询优化中的谓词消除和子查询内联，进而影响CTE实现所依赖的临时表管理逻辑。变更直接影响free_tmp_table中对CTE引用的清理，因此此类混合负载中最有可能观察到性能变化。"
+    }
+  ]
+}

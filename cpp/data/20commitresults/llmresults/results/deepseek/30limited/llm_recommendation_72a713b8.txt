@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "涉及存储过程和函数索引查询，变更可能影响函数索引在存储过程中的使用，导致性能退化"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-notrx",
+      "reason": "包含函数索引查询，变更可能影响索引优化器行为，增加查询时间"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-trx",
+      "reason": "涉及函数索引和查询优化，变更可能导致索引忽略，增加全表扫描风险"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-notrx",
+      "reason": "函数索引查询场景，变更可能影响索引选择，降低查询效率"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize10-trx",
+      "reason": "小范围查询与函数索引结合，变更可能破坏索引使用，导致性能下降"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize10-notrx",
+      "reason": "函数索引优化相关，变更可能引入额外计算开销，影响响应时间"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-trx",
+      "reason": "事务中的函数索引查询，变更可能影响索引转换逻辑，增加锁竞争"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-notrx",
+      "reason": "非事务函数索引查询，变更可能导致索引失效，提升CPU使用率"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-p_sel10-reconnect-trx",
+      "reason": "重连场景下的函数索引查询，变更可能影响连接期间的索引优化"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-p_sel10-reconnect-notrx",
+      "reason": "非事务重连与函数索引，变更可能引入索引重新评估开销"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-p_sel1-reconnect-trx",
+      "reason": "低选择率重连查询，变更可能放大函数索引忽略的影响"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-p_sel1-reconnect-notrx",
+      "reason": "非事务低选择率查询，变更可能导致索引无法使用，增加I/O"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-upd_noidx1-trx",
+      "reason": "更新操作与函数索引查询混合，变更可能影响索引维护性能"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-upd_noidx1-notrx",
+      "reason": "非事务更新和查询，变更可能增加函数索引处理延迟"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "有序范围查询与函数索引，变更可能破坏范围扫描优化"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize100-notrx",
+      "reason": "中等范围函数索引查询，变更可能影响排序和索引结合性能"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize10-notrx",
+      "reason": "小范围有序查询，变更可能导致函数索引无法应用，增加排序开销"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "聚合查询与函数索引，变更可能影响聚合时的索引利用效率"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize100-notrx",
+      "reason": "中等聚合范围查询，变更可能引入额外计算，降低吞吐量"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize10-notrx",
+      "reason": "小聚合范围，变更可能使函数索引优化失效，影响查询速度"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "分布式范围查询与函数索引，变更可能影响索引在分布场景下的性能"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize100-notrx",
+      "reason": "中等分布范围，变更可能导致函数索引处理变慢，增加网络延迟"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "小分布范围查询，变更可能影响索引选择，提升资源消耗"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "扫描范围查询与函数索引，变更可能增加全表扫描概率"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize100-notrx",
+      "reason": "中等扫描范围，变更可能破坏索引覆盖，导致性能退化"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize10-notrx",
+      "reason": "小扫描范围，变更可能使函数索引无法使用，影响查询效率"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx",
+      "reason": "读写事务中的函数索引查询，变更可能影响并发性能和索引一致性"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-notrx",
+      "reason": "非事务读写混合，变更可能增加函数索引处理开销，降低吞吐"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-trx",
+      "reason": "高选择率读写事务，变更可能影响函数索引在更新中的优化"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-trx",
+      "reason": "低选择率事务查询，变更可能放大索引忽略问题，增加锁等待"
+    }
+  ]
+}

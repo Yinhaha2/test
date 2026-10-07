@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试涉及复杂子查询和ORDER BY场景，与变更中修复的find_order_in_list逻辑直接相关，可能因Item_ref清理行为改变而产生性能退化。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下带范围扫描的只读查询，常包含嵌套子查询和排序操作，受clean_up_after_removal上下文约束影响较大。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "uniform分布下的范围查询结合prepared statement，频繁使用派生表和ORDER BY，是find_order_in_list的主要调用路径之一。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "明确包含ORDER BY和范围选择，且使用PS协议，高度依赖查询块合并与Item解析优化，易受clean_up_after_removal变更影响。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布+ORDER BY组合增加了子查询引用复杂度，merge_derived过程中Item_ref迁移可能触发新的上下文检查开销。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "uniform数据分布下高并发ORDER BY查询，其执行计划稳定性依赖于正确的Item_subselect清理策略，变更后可能引入额外判断开销。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "聚合函数(sum)与子查询共存场景，Item_sum::clean_up_after_removal被修改，窗口函数清理逻辑变化可能影响性能。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下sum聚合与子查询结合，Item_sum清理路径变更可能导致资源释放延迟或重复处理，影响执行效率。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "uniform分布中高频sum查询，其Item树清理过程受Item_sum.clean_up_after_removal简化影响，可能改变内存管理行为。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "更新操作虽不直接涉及ORDER BY，但PS协议和子查询存在时，prepare阶段的Item清理上下文传递可能增加锁竞争或解析延迟。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "pareto分布下低选择率更新，若涉及派生表或子查询表达式，其Item清理需通过新上下文验证，可能降低DML准备速度。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "uniform更新结合PS，若语句含嵌套查询，则Item_subselect.unit的保留判断会因上下文强制校验而变慢。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "distinct + range scan 场景常伴随ORDER BY隐式添加，find_order_in_list调用频率高，受Item::clean_up_after_removal上下文传入影响明显。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto下distinct范围查询更易产生复杂执行计划，子查询单元清理受上下文保护机制影响，可能延长查询初始化时间。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "uniform distinct查询同样依赖ORDER BY优化，Item_ref等价替换逻辑在find_order_in_list中被调整，可能影响去重性能。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx-socket",
+      "reason": "大结果集返回场景下，每个结果行都可能涉及多次Item遍历，clean_up_after_removal断言增强会带来可观测的CPU开销。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize1000-trx-socket",
+      "reason": "pareto分布导致热点数据集中访问，事务模式下频繁软解析会使Item清理路径成为瓶颈，尤其当上下文非空校验增加开销时。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx-socket",
+      "reason": "uniform大数据量返回结合PS和事务，查询生命周期中Item管理成本上升，clean_up_after_removal调用更频繁，性能敏感。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-trx-socket",
+      "reason": "读写混合负载中prepare语句的解析阶段会多次调用Item清理逻辑，上下文强制要求可能拖慢整体事务吞吐。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-trx-socket",
+      "reason": "pareto分布加剧了热点行竞争，在PS+事务环境下，Item_subselect清理上下文创建与检查可能成为隐藏瓶颈。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "uniform读写负载下PS使用广泛，任何与Item生命周期相关的变更都会累积成显著性能差异，特别是涉及子查询时。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "高并发只读查询大量使用PS，虽无事务开销，但每条语句prepare时的Item清理若变慢，仍会影响QPS峰值。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-notrx-socket",
+      "reason": "pareto只读负载通常模拟真实热点访问，子查询解析效率直接影响响应时间，clean_up_after_removal变更可能放大延迟波动。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-notrx-socket",
+      "reason": "uniform只读PS场景为典型基准测试，对底层解析层变更极为敏感，即使微小开销增长也会在统计上显著。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-ins_only1000-notrx-socket",
+      "reason": "批量插入虽不查ORDER BY，但若含子查询作为值来源，则Item_subselect清理需走新路径，可能减缓INSERT性能。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-ins_only1000-notrx-socket",
+      "reason": "pareto分布下批量插入若引用外部上下文，其Item解析与清理将受到Cleanup_after_removal_context约束，增加CPU消耗。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only1000-notrx-socket",
+      "reason": "uniform插入负载中PS使用普遍，子查询表达式清理逻辑变更可能导致插入速率轻微下降。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-Prepare_10M_8tab-InnoDB",
+      "reason": "Prepare专项测试直接衡量语句解析与编译性能，Item::clean_up_after_removal断言强化及上下文依赖将直接影响准备阶段耗时。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-Prepare_10Mx8tab-InnoDB",
+      "reason": "多表Prepare测试进一步放大解析开销，涉及更多派生表、子查询和ORDER BY结构，是验证clean_up_after_removal变更的理想场景。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-p_sel1-reconnect-trx-socket",
+      "reason": "短连接+PS+事务模式频繁重建查询环境，Item资源反复申请释放，clean_up_after_removal的新约束可能累积为明显延迟。"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "代码变更涉及TRP_ROR_INTERSECT（Rowid Ordered Retrieval Intersect）的转换，该功能主要用于处理多个索引的交集查询。测试用例包含s_ranges1（范围扫描）和zipfian分布，最可能触发索引交集优化，因此影响最大。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "与排名第一的测试类似，使用pareto分布和范围扫描，同样会触发ROR_INTERSECT路径，且数据分布可能导致更复杂的索引交集，性能退化风险高。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "均匀分布下的范围扫描查询也可能使用索引交集，虽然数据分布较简单，但仍属于ROR_INTERSECT的核心使用场景，可能受到AccessPath重构的影响。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "dst_ranges1表示不同范围的查询模式，结合zipfian分布，可能生成多个索引扫描的交集，受EXPLAIN输出结构变更和迭代器可见性调整的影响。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "pareto分布加不同范围扫描，查询计划更可能选择ROR_INTERSECT，且变更中涉及EXPLAIN ANALYZE的计时能力，此测试可能暴露性能差异。"
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "该测试用例涉及范围扫描（range scan），而代码变更将规划逻辑从QUICK_SELECT_I转移到TRP，直接影响范围扫描的规划和执行性能。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "pareto分布下的范围扫描查询，其执行计划依赖于TRP的规划决策，此次重构可能影响其成本估算和索引选择。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-upd_noidx1-notrx-socket",
+      "reason": "更新操作中涉及无索引字段更新，但其查询部分仍需进行范围扫描规划，受TRP与QUICK分离的影响。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize100-notrx-socket",
+      "reason": "均匀分布下小结果集的范围扫描，对规划器的成本估算敏感，TRP作为独立规划对象可能改变其执行路径选择。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-notrx",
+      "reason": "聚合查询中的范围扫描，其访问路径由test_quick_select()返回TRP决定，本次修改直接影响该函数行为。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "pareto分布下的sum聚合范围查询，依赖精确的行数和成本估计，这些已从QUICK移至TRP，可能影响性能。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-upd_noidx1-trx",
+      "reason": "事务性更新操作包含选择子句，其扫描方式受新TRP规划机制影响，尤其在高选择率情况下。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "distinct范围扫描查询，需要准确的键使用信息（is_keys_used）判断，相关方法已被移到TRP层。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize100-trx",
+      "reason": "固定结果大小的排序查询，底层依赖范围扫描获取数据，TRP到AccessPath的转换可能影响迭代器创建效率。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize100-notrx-socket",
+      "reason": "有序范围扫描，其执行计划依赖index_merge或ROR等复杂访问路径，这些路径的TRP实现被直接修改。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only1-trx-socket",
+      "reason": "虽然主要是插入，但其条件评估阶段仍会调用规划逻辑，特别是当存在WHERE子句时。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "大结果集有序扫描，高度依赖索引顺序访问，TRP_RANGE::make_quick的变更会影响实际迭代器生成。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize10-notrx-socket",
+      "reason": "zipfian分布下的去重范围查询，其访问路径选择依赖TRP的信息收集功能如add_keys_and_lengths。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "低选择率更新，其读取部分依赖高效范围扫描，TRP作为规划核心组件的重构可能引入额外开销。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-trx-socket",
+      "reason": "限制结果数量的查询，优化器需精确估算扫描成本，而成本估算字段已从QUICK迁移到TRP。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize100-trx",
+      "reason": "pareto分布下带LIMIT的查询，执行计划稳定性依赖于一致的成本模型，该模型随TRP迁移而调整。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-upd_noidx1-notrx-socket",
+      "reason": "低选择率无索引更新，其谓词评估和扫描规划均受TRP与QUICK职责分离的影响。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-notrx-socket",
+      "reason": "有序范围扫描且不使用事务，完全依赖优化器生成最优TRP，任何规划偏差都会直接影响性能。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx",
+      "reason": "求和聚合操作的基础是范围扫描，其访问路径由test_quick_select返回的TRP决定，直接受影响。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-ins_only1000-notrx-socket",
+      "reason": "批量插入虽不涉及扫描，但在分析阶段仍会处理潜在的索引使用情况，TRP相关信息提取逻辑已变更。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-upd_noidx1-notrx-socket",
+      "reason": "读取操作用于后续更新，其扫描效率至关重要，TRP负责的规划准确性直接影响整体吞吐。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-Rsize100-trx-socket",
+      "reason": "固定大小结果集的查询，通常走索引范围扫描，TRP到RowIterator的延迟创建机制可能改变执行流程。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "通用更新场景，包含复杂WHERE条件，其执行计划生成依赖完整的TRP规划链路。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-Rsize1000-trx",
+      "reason": "大结果集全表或索引扫描，若涉及索引则受TRP规划影响，尤其是成本和行数估计的变化。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-ins_only1-notrx",
+      "reason": "简单插入但带有条件，解析和优化阶段仍需构建TRP以确定是否可利用索引快速定位。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-Rsize1000-notrx-socket",
+      "reason": "大结果集查询，在pareto分布下热点数据集中，范围扫描规划的微小变化可能导致性能波动。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-p_sel10-upd_noidx1-notrx-socket",
+      "reason": "中等选择率更新，其扫描范围较大，TRP的成本计算错误可能导致次优执行计划。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-upd_noidx1-trx",
+      "reason": "读取用于无索引更新，需高效获取待更新行，TRP规划质量直接影响I/O模式和响应时间。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-p_sel10-upd_noidx1-notrx",
+      "reason": "pareto分布下中等选择率更新，数据局部性高，TRP能否正确识别最佳索引对性能至关重要。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-p_sel10-reconnect-trx-socket",
+      "reason": "中等选择率查询并频繁重连，每次执行都重新规划，TRP初始化和销毁开销成为关键因素。"
+    }
+  ]
+}

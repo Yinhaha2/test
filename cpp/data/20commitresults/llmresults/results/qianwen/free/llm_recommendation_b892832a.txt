@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "代码变更涉及TRP_GROUP_MIN_MAX转换为AccessPath，影响GROUP BY和MIN/MAX查询的执行计划。该测试用例包含sum聚合和范围扫描，可能受到索引跳扫(group index skip scan)优化路径变更的影响，性能可能退化。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例使用pareto分布和sum聚合操作，与group min/max优化器路径直接相关。由于TRP_GROUP_MIN_MAX被重构为原生AccessPath，聚合查询的执行效率可能发生变化，存在性能退化风险。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "uniform分布下的sum聚合查询依赖于range optimizer中的group_min_max机制。此次变更重构了相关访问路径，可能导致该测试用例中聚合查询性能波动或退化。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例涉及选择性较高的范围查询和分组操作，其执行计划可能使用到被修改的group index skip scan路径。AccessPath重构可能影响迭代器创建和查询性能。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下短范围扫描结合分组操作高度依赖group_min_max访问路径。TRP_WRAPPER移除后，该查询的执行计划生成和迭代器行为可能发生改变，带来性能不确定性。"
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "涉及索引范围扫描和排序操作，代码变更影响索引跳过扫描优化器路径，可能导致性能退化"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "使用Pareto分布和排序范围查询，索引跳过扫描变更可能影响查询计划选择"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布下的排序范围扫描，索引跳过扫描实现变更可能引入性能回归"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "Zipfian分布下的范围扫描，索引跳过扫描路径变更可能影响执行效率"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "Pareto分布范围扫描测试，索引跳过扫描优化器集成可能改变查询性能特征"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布范围扫描，访问路径创建逻辑变更可能影响索引扫描性能"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "Zipfian分布下的不同范围扫描，索引跳过扫描参数处理变更可能引入性能波动"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "Pareto分布多范围扫描，TRP_SKIP_SCAN转换可能影响范围优化器性能"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布多范围查询，索引跳过扫描的EXPLAIN输出增强可能掩盖性能问题"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "Zipfian分布聚合范围扫描，索引跳过扫描迭代器创建变更可能影响聚合性能"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "Pareto分布聚合范围查询，索引跳过扫描参数传递变更可能引入额外开销"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布聚合范围扫描，原生AccessPath集成可能改变内存使用模式"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx",
+      "reason": "Zipfian分布事务性范围扫描，索引跳过扫描在事务上下文中的性能可能受影响"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize1000-trx",
+      "reason": "Pareto分布事务范围查询，索引跳过扫描的强制提示处理变更可能影响计划稳定性"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-Rsize1000-trx",
+      "reason": "均匀分布事务范围扫描，范围优化器skip_scan_plan.cc变更可能引入锁竞争"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "Zipfian分布读写混合负载，索引跳过扫描路径集成可能影响并发性能"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-notrx-socket",
+      "reason": "Pareto分布读写测试，索引跳过扫描的覆盖索引处理变更可能影响IO模式"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "均匀分布事务性读写，calc_join_type函数变更可能间接影响连接优化器选择"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "Zipfian分布中等范围扫描，索引跳过扫描的键值打印逻辑变更可能增加解释计划开销"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "Pareto分布中等范围查询，索引跳过扫描的等前缀处理变更可能影响过滤效率"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "均匀分布中等范围扫描，索引跳过扫描的范围条件标志处理可能引入计算开销"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-notrx-socket",
+      "reason": "Zipfian分布排序范围查询，索引跳过扫描的详细EXPLAIN输出可能增加监控开销"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-notrx-socket",
+      "reason": "Pareto分布排序范围扫描，索引跳过扫描的最大键长度计算变更可能影响内存分配"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-notrx-socket",
+      "reason": "均匀分布排序范围查询，索引跳过扫描的跟踪信息输出可能增加调试开销"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-trx-socket",
+      "reason": "Zipfian分布高选择率事务读写，索引跳过扫描的聚合函数支持变更可能影响复杂查询"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx-socket",
+      "reason": "Pareto分布高选择率读写，索引跳过扫描的子路径集成可能引入额外迭代开销"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-trx-socket",
+      "reason": "均匀分布高选择率事务测试，索引跳过扫描的强制提示标志处理可能影响计划生成"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize100-notrx-socket",
+      "reason": "Zipfian分布小范围扫描，索引跳过扫描的键部分处理变更可能影响索引利用率"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize100-notrx-socket",
+      "reason": "Pareto分布小范围查询，索引跳过扫描的搜索键处理可能引入比较开销"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize100-notrx-socket",
+      "reason": "均匀分布小范围扫描，索引跳过扫描的迭代器创建路径变更可能影响执行时间"
+    }
+  ]
+}

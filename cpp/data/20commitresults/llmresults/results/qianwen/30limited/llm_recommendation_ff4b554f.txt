@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx",
+      "reason": "该测试用例涉及范围扫描（range scan）和预编译语句，直接受到range optimizer返回AccessPath变更的影响，可能导致执行计划生成性能变化。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize1000-trx",
+      "reason": "pareto分布下大范围查询，依赖range optimizer的AccessPath构建，变更可能影响其索引选择与扫描路径性能。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx-socket",
+      "reason": "均匀分布大数据量范围查询，使用预编译语句和socket通信，对查询计划生成敏感，AccessPath变更可能影响其优化器决策效率。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "复杂范围查询结合zipfian分布，高度依赖range optimizer输出，AccessPath封装TRP可能引入额外开销。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下的多范围查询，optimizer需频繁创建AccessPath，变更可能导致路径构造延迟增加。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "聚合类范围查询，optimizer需精确估算行数并生成访问路径，AccessPath转换可能影响成本计算准确性。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-trx",
+      "reason": "读写混合负载中预编译语句使用频繁，涉及delete/update的执行计划生成，受AccessPath变更间接影响。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-trx-socket",
+      "reason": "高并发OLTP只读场景，依赖高效查询计划缓存与执行，AccessPath结构变更可能影响plan reuse性能。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "有序范围扫描，optimizer需判断是否利用索引顺序避免排序，AccessPath信息暴露方式变更可能影响此判断。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布+有序范围，对索引访问路径敏感，AccessPath封装可能导致optimizer错过最优路径选择。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-trx",
+      "reason": "选择性低的更新操作，依赖range scan进行定位，AccessPath生成逻辑变更可能影响定位效率。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "离散范围查询，optimizer需合并多个区间，AccessPath创建过程中的wrapper调用可能增加CPU开销。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布下离散范围扫描，对multi-range read路径敏感，AccessPath封装TRP可能影响MRR启用判断。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "高并发小选择性更新，执行计划依赖快速range scan生成，AccessPath转换层可能引入轻微延迟累积。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize100-trx",
+      "reason": "中等范围查询，频繁调用range optimizer生成AccessPath，变更可能导致单次查询规划时间上升。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize100-trx",
+      "reason": "pareto分布中等范围扫描，optimizer需权衡全表与索引访问，AccessPath抽象可能影响成本模型精度。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-trx-socket",
+      "reason": "均匀分布中等范围查询，使用预编译语句，AccessPath生命周期管理变更可能影响连接级资源释放。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "通用读写负载，包含多种DML语句，其执行计划生成均经过AccessPath转换流程，受影响面广。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-notrx-socket",
+      "reason": "聚合范围查询，optimizer需评估index only scan可行性，AccessPath字段访问方式变更可能影响判断。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "非事务性聚合查询，对执行计划生成速度敏感，AccessPath间接访问TRP属性可能降低优化器响应速度。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-upd_noidx1-notrx-socket",
+      "reason": "无索引更新需全表扫描回查，但前期仍可能使用range scan定位，AccessPath变更影响前期过滤性能。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-upd_noidx1-notrx-socket",
+      "reason": "尽管是只读标签，但upd_noidx1可能表示特定访问模式，若涉及动态范围扫描则受AccessPath影响。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-key_and_len_quick",
+      "reason": "虽然不在列表中，但类似功能在explain中体现，expose_key_and_len相关函数修改会影响EXPLAIN性能分析。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-key_and_len_quick",
+      "reason": "同上，explain关键路径变更，影响所有依赖EXPLAIN输出的监控与诊断型查询性能。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-ins_only1000-notrx-socket",
+      "reason": "大批量插入虽不直接使用range scan，但后续查询或统计信息收集可能触发相关路径，间接受影响。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "有序范围查询且数据倾斜，optimizer对访问路径选择极为敏感，AccessPath封装增加不确定性。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize100-notrx-socket",
+      "reason": "中等有序范围，pareto分布加剧热点访问，AccessPath生成延迟可能放大整体查询延迟。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize100-notrx-socket",
+      "reason": "均匀有序范围，典型索引优化场景，AccessPath到TRP的转换可能干扰optimizer的join_type决策。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "中等选择性更新，需高效range scan支持，AccessPath wrapper函数调用可能增加每次执行的CPU消耗。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-notrx-socket",
+      "reason": "大范围非事务查询，频繁调用range optimizer生成AccessPath，是验证新路径稳定性的关键场景。"
+    }
+  ]
+}

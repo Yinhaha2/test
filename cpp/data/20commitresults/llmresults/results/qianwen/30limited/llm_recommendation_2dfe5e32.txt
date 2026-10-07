@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-trx",
+      "reason": "该测试用例涉及预处理语句和事务，直接依赖行迭代器执行查询计划，代码变更移动并重构了核心迭代器逻辑，可能影响执行性能。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-trx",
+      "reason": "只读工作负载使用预处理语句和事务，高度依赖行迭代器进行数据访问，迭代器位置调整可能导致执行路径变化和性能波动。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-trx",
+      "reason": "Pareto分布的读写混合负载结合预处理语句，频繁调用EQRef、RefOrNull等被修改的迭代器，变更可能影响其执行效率。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-trx",
+      "reason": "Pareto分布下高频访问热点数据，依赖ref和range迭代器，相关函数（如DynamicRangeIterator::Read）被修改，可能影响扫描性能。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx",
+      "reason": "均匀分布下的预处理事务型负载，广泛使用各种表访问路径和迭代器，代码重构可能引入执行开销或锁竞争变化。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-trx",
+      "reason": "均匀分布只读事务负载，依赖create_table_access_path和init_table_iterator等被移动的函数，可能影响初始化性能。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-upd_noidx1-notrx",
+      "reason": "无索引更新操作依赖TableValueConstructorIterator和RefIterator，这些类的构造和读取方法被修改，可能影响DML执行速度。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx",
+      "reason": "大结果集扫描依赖FullTextSearchIterator和DynamicRangeIterator，其Init和Read方法被调整，可能影响批量读取性能。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx",
+      "reason": "高选择率点查使用EQRefIterator，其构造、Init和Read函数均被修改，直接影响主键/唯一索引查询性能。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-p_sel1-reconnect-trx",
+      "reason": "高频点查加连接重用，涉及ConstIterator和ZeroRowsAggregatedIterator初始化，相关代码被迁移，可能影响会话重建开销。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-ins_only1000-notrx",
+      "reason": "大量插入使用TableValueConstructorIterator，其构造和Read逻辑被修改，可能影响多值插入的执行效率。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx",
+      "reason": "聚合范围查询依赖AlternativeIterator和DynamicRangeIterator，这两个迭代器的关键方法被改动，可能影响聚合性能。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-upd_insdel1-trx",
+      "reason": "混合更新插入删除操作，涉及多种迭代器切换，包括PushedJoinRefIterator和RefOrNullIterator，其初始化逻辑被调整。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "分布式范围查询使用DynamicRangeIterator::Init，该函数有较大修改，可能影响范围扫描启动时间。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-ins_only1-trx",
+      "reason": "单条插入使用TableValueConstructorIterator，其构造函数和Init被修改，可能影响简单INSERT性能。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "有序范围扫描重度依赖DynamicRangeIterator::Read，该函数被重构，可能影响流式读取吞吐。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-upd_noidx1-trx",
+      "reason": "无索引更新基于RefIterator<false>::Read，此函数被修改，可能影响非索引字段更新性能。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-trx",
+      "reason": "中等结果集读取依赖UnqualifiedCountIterator::Read，该函数被调整，可能影响计数类查询响应时间。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-upd_noidx1-trx",
+      "reason": "中等选择率更新依赖RefOrNullIterator::Read，其逻辑被修改，可能影响NULL安全比较性能。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "短范围扫描使用EQRefIterator::Read，该函数有重大修改，可能影响小范围查询延迟。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx",
+      "reason": "中等选择率更新使用AlternativeIterator，其构造和Init被修改，可能影响条件判断执行效率。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "大范围聚合查询依赖get_exact_record_count，该函数从sql_executor.cc移出，可能影响估算精度和性能。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only100-trx",
+      "reason": "批量插入使用TableValueConstructorIterator::Read，该函数被修改，可能影响批量插入吞吐量。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "大有序范围扫描依赖DynamicRangeIterator::Init，该函数被重构，可能影响初始化延迟。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-upd_insdel1-trx",
+      "reason": "复杂DML操作涉及多个迭代器状态切换，包括PushedJoinRefIterator和FullTextSearchIterator，其生命周期管理被调整。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-upd_noidx1-trx",
+      "reason": "模拟更新的只读查询仍需构建完整执行计划，依赖RefIterator初始化流程，相关代码被迁移。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-trx",
+      "reason": "中等选择率点查使用EQRefIterator::Init，该函数被修改，可能影响连接初始化性能。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize100-trx",
+      "reason": "中等结果集扫描使用ZeroRowsAggregatedIterator::Read，该函数被调整，可能影响空集或小集返回效率。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-trx",
+      "reason": "高选择率更新依赖RefOrNullIterator::Init，该函数被修改，可能影响外连接或可空列更新性能。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize100-notrx",
+      "reason": "分布式中等范围查询使用DynamicRangeIterator::Read，该函数被优化但位置改变，可能影响跨分区扫描性能。"
+    }
+  ]
+}

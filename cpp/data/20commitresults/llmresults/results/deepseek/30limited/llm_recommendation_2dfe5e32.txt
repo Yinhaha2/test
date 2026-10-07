@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "变更涉及EQRefIterator的Read和Init函数，该测试用例使用索引范围扫描和事务处理，可能因行迭代器重构导致性能退化"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "变更影响RefIterator和DynamicRangeIterator，该测试用例涉及频繁的读写操作和索引访问，迭代器重构可能引入额外开销"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "变更涉及多个迭代器的Init和Read函数，该测试用例使用有序范围查询，行迭代器集中化可能影响扫描性能"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx",
+      "reason": "变更影响PushedJoinRefIterator和AlternativeIterator，该测试用例涉及连接操作和高选择率，迭代器重构可能优化或退化连接性能"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "变更涉及get_exact_record_count函数，该测试用例使用聚合函数和范围扫描，行计数迭代器变更可能影响聚合性能"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-upd_noidx1-notrx-socket",
+      "reason": "变更影响TableValueConstructorIterator和DynamicRangeIterator，该测试用例涉及无索引更新操作，迭代器重构可能影响更新路径性能"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "变更涉及RefOrNullIterator和FullTextSearchIterator，该测试用例使用特定范围查询，空值或全文搜索迭代器变更可能引入延迟"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-p_sel10-upd_noidx1-trx-socket",
+      "reason": "变更影响多个迭代器的构造函数和Read方法，该测试用例涉及高选择率更新和事务，迭代器初始化开销可能增加"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "变更涉及ConstIterator和DynamicRangeIterator，该测试用例使用常量迭代和范围扫描，行迭代器集中化可能影响扫描效率"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-ins_only1000-notrx-socket",
+      "reason": "变更影响init_table_iterator和create_table_access_path，该测试用例涉及批量插入操作，表访问路径迭代器变更可能影响插入性能"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "变更涉及多个迭代器的Init函数，该测试用例使用不同范围查询，迭代器初始化逻辑变更可能增加开销"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "变更影响RefIterator和EQRefIterator，该测试用例涉及低选择率查询和事务，索引迭代器重构可能优化或退化点查询性能"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-upd_noidx1-notrx-socket",
+      "reason": "变更涉及TableValueConstructorIterator，该测试用例涉及无索引更新，表值构造迭代器变更可能影响更新操作性能"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "变更影响多个迭代器的Read和Init方法，该测试用例使用均匀分布和事务，行迭代器集中化可能引入事务处理延迟"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize100-trx",
+      "reason": "变更涉及DynamicRangeIterator和RefOrNullIterator，该测试用例使用动态范围查询和事务，迭代器重构可能影响范围扫描性能"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-notrx-socket",
+      "reason": "变更影响init_index和多个迭代器函数，该测试用例涉及索引访问和帕累托分布，索引初始化迭代器变更可能影响查询性能"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-upd_noidx1-trx-socket",
+      "reason": "变更涉及ZeroRowsAggregatedIterator和TableValueConstructorIterator，该测试用例涉及更新和聚合操作，迭代器变更可能影响空行处理性能"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-upd_insdel1-notrx-socket",
+      "reason": "变更影响PushedJoinRefIterator和AlternativeIterator，该测试用例涉及混合更新、插入、删除操作，连接和替代迭代器重构可能影响复杂操作性能"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-trx",
+      "reason": "变更涉及FullTextSearchIterator和ConstIterator，该测试用例使用全文搜索和事务，迭代器集中化可能影响搜索和常量处理性能"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-trx",
+      "reason": "变更影响多个迭代器的Read函数，该测试用例涉及高选择率查询和事务，行读取迭代器变更可能增加扫描开销"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-notrx",
+      "reason": "变更涉及UnqualifiedCountIterator和get_exact_record_count，该测试用例使用计数查询，行计数迭代器重构可能影响聚合性能"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-upd_insdel1-trx-socket",
+      "reason": "变更影响DynamicRangeIterator和PushedJoinRefIterator，该测试用例涉及动态范围操作和连接，迭代器变更可能影响混合操作性能"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "变更涉及RefIterator和AlternativeIterator，该测试用例使用范围扫描和替代迭代，迭代器集中化可能影响扫描和选择性能"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "变更影响多个迭代器的Init和Read方法，该测试用例涉及高选择率更新和事务，迭代器初始化开销可能显著增加"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "变更涉及EQRefIterator和ConstIterator，该测试用例使用有序范围查询，常量迭代器变更可能影响排序性能"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only1000-trx-socket",
+      "reason": "变更影响init_table_iterator和create_table_access_path，该测试用例涉及批量插入和事务，表迭代器重构可能影响插入路径性能"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize10-notrx-socket",
+      "reason": "变更涉及RefOrNullIterator和DynamicRangeIterator，该测试用例使用特定范围查询，动态范围迭代器变更可能引入扫描延迟"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "变更影响TableValueConstructorIterator和RefIterator，该测试用例涉及低选择率更新和事务，表值构造迭代器变更可能影响更新性能"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-trx",
+      "reason": "变更涉及多个迭代器的Read函数，该测试用例使用范围查询和事务，行读取迭代器集中化可能增加事务处理时间"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-trx",
+      "reason": "变更影响FullTextSearchIterator和PushedJoinRefIterator，该测试用例涉及全文搜索和事务，迭代器重构可能影响搜索和连接性能"
+    }
+  ]
+}

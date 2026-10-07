@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx",
+      "reason": "该测试用例涉及范围扫描和索引访问，代码变更移除了TABLE_READ_PLAN结构，直接影响范围扫描的执行路径选择和性能。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-trx",
+      "reason": "更新操作中的范围扫描依赖于被移除的TRP结构，变更可能导致查询优化器选择次优的访问路径。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-trx-socket",
+      "reason": "使用预处理语句和范围扫描，TABLE_READ_PLAN的移除会影响range_optimizer中访问路径的生成和成本计算。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-trx",
+      "reason": "pareto分布下的更新操作结合了范围选择，TRP结构的移除可能影响get_best_disjunct_quick等函数的决策逻辑。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "有序范围扫描直接受到TABLE_READ_PLAN移除的影响，access_path.cc中的变更会影响执行计划的构建。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "预处理语句下的读写操作频繁使用范围扫描，range_optimizer.cc中的test_quick_select函数被修改，影响性能。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-notrx-socket",
+      "reason": "聚合查询中的范围扫描依赖于旧的TRP机制，其移除可能导致执行计划退化。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-trx",
+      "reason": "高并发更新场景下，访问路径创建(create_table_access_path)的变更可能引入额外开销。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "不同范围的分布扫描在partition_pruning.cc中受影响，prune_partitions函数的调用逻辑发生变化。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ins_only1000-notrx-socket",
+      "reason": "虽然以插入为主，但后续查询可能触发范围优化，get_ror_union_trp等函数已被删除，影响索引合并。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "有序范围扫描在explain_access_path.cc中受影响，ExplainAccessPath函数的调试输出变更可能影响路径选择。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-upd_noidx1-notrx-socket",
+      "reason": "无索引更新仍需评估扫描路径，TABLE_READ_PLAN的移除影响QEP_TAB中range_scan的处理逻辑。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize100-trx",
+      "reason": "固定结果集大小的范围查询，DynamicRangeIterator::Init的变更可能影响迭代器初始化性能。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-upd_noidx1-notrx-socket",
+      "reason": "低选择率更新操作，get_best_skip_scan的调用可能因底层路径结构变化而效率降低。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "短范围扫描在rowid_ordered_retrieval_plan.cc中受影响，trace_basic_info_rowid_union函数被修改。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-upd_insdel1-notrx-socket",
+      "reason": "混合DML操作中，查询优化器需要频繁生成访问路径，records.cc中的create_table_access_path被修改。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx",
+      "reason": "求和聚合与范围扫描结合，range_optimizer中get_ror_union_path的变更影响结果合并策略。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-ins_only1-trx",
+      "reason": "插入操作虽不直接扫描，但后续一致性读可能受访问路径缓存机制变化影响。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-upd_noidx1-trx-socket",
+      "reason": "无索引更新的只读查询，range_scan的调试信息输出变更可能间接影响优化器决策。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only100-trx-socket",
+      "reason": "小批量插入后查询，init_table_iterator的修改可能影响临时表或缓冲区的迭代器创建。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize100-trx",
+      "reason": "中等结果集的范围查询，test_if_skip_sort_order中对range_scan的引用被更新，影响排序优化。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-notrx-socket",
+      "reason": "高并发写入场景，delete_from_single_table和update_single_table中的range_scan处理逻辑已变更。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-upd_noidx1-trx",
+      "reason": "更新非索引字段的只读查询，get_index_for_order函数依赖range_scan信息进行排序优化。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx",
+      "reason": "中等选择率更新，can_switch_from_ref_to_range函数检查range_scan类型，其结构变更影响判断。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "短范围扫描结合pareto分布，index_merge_plan.cc中trace_basic_info_index_merge受影响。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-upd_noidx1-trx",
+      "reason": "均匀分布下中等选择率更新，range_optimizer中test_quick_select的路径选择逻辑被重构。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "小结果集分布扫描，prune_partitions中对range分析的调用可能因内部结构变化而变慢。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-upd_noidx1-notrx",
+      "reason": "低选择率更新，get_best_disjunct_quick函数被修改，影响OR条件下的最优路径选择。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx-socket",
+      "reason": "大结果集范围查询，make_join_query_block中对访问路径的构建逻辑变更，影响执行计划生成。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-upd_insdel1-notrx-socket",
+      "reason": "混合更新删除操作，sql_delete.cc和sql_update.cc中均涉及range_scan的使用，其结构变更影响DML性能。"
+    }
+  ]
+}

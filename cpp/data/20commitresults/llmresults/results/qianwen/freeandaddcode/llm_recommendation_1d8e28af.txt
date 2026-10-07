@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-notrx-socket",
+      "reason": "该变更涉及ORDER BY和SELECT列表中表达式的解析与清理，特别是对Item_ref和Item_subselect的处理。此测试用例包含聚合(sum)和排序操作，在prepared statement模式下执行，最可能触发相关代码路径，因此受影响风险最高。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例同样涉及sum聚合和范围查询，并在prepared statement模式下运行。由于变更影响了ORDER BY子句中项的清理逻辑，而此类查询通常伴随ORDER BY使用，因此有较高退化风险。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例使用prepared statement并涉及排序范围查询(s_ranges)，虽然不直接使用聚合函数，但其ORDER BY子句中的表达式处理会经过find_order_in_list()函数，正是本次修改的关键函数之一。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试明确包含排序操作(‘ord_ranges’)并在prepared statement模式下执行，直接依赖于SQL解析器中ORDER BY的解析流程，而变更发生在sql_resolver.cc的find_order_in_list函数中，因此很可能受到影响。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "尽管是写操作为主，但由于启用了prepared statement且涉及选择性更新，可能包含复杂子查询或派生表合并场景（如merge_derived），这正是变更中提到的query block合并场景，存在潜在影响。"
+    }
+  ]
+}

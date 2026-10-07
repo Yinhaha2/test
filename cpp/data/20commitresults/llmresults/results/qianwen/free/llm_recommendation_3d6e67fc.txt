@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "代码变更涉及TRP_INDEX_MERGE转换为AccessPath，影响索引合并扫描的执行计划和性能。该测试用例使用ps提示和范围查询，很可能触发索引合并，因此受此变更影响最大。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例使用pareto分布、ps提示和范围查询，容易产生多索引扫描合并场景，而代码变更直接影响索引合并访问路径的实现方式，可能引起性能变化。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布下使用ps提示和范围扫描，可能触发索引合并优化。由于变更修改了EXPLAIN中索引合并的显示方式和执行结构，此测试用例的执行计划可见性和性能可能受到影响。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx-socket",
+      "reason": "大结果集范围查询且带事务，涉及索引访问路径选择。变更使索引合并子迭代器可单独计时，可能影响此类复杂查询的性能分析和实际执行开销。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "虽然主要为更新操作，但使用ps提示和选择性查询，若查询部分涉及索引合并，则执行路径变更可能导致性能退化或计划改变。"
+    }
+  ]
+}

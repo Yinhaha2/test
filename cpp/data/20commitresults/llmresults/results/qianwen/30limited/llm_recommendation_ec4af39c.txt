@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx-socket",
+      "reason": "该变更涉及参数化查询中函数索引的使用优化，ps（预处理语句）类测试用例直接使用变量传参，最可能触发此优化路径"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize100-trx",
+      "reason": "预处理语句结合zipfian分布，模拟真实场景中带参数的查询，功能索引是否能被正确识别对性能影响显著"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "读写混合负载下使用预处理语句，且涉及选择率低的条件查询，依赖功能索引提升效率，变更直接影响执行计划"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布+预处理语句组合，常用于热点数据访问模拟，功能索引若未被使用将导致全表扫描风险"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "聚合查询中使用表达式作为过滤条件，典型的功能索引应用场景，变更修复了变量传递时索引失效问题"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "更新操作中的WHERE条件若包含生成列或函数索引，参数化执行时索引选择正确性受此次代码变更影响"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "范围查询结合预处理语句，功能索引能否生效决定是否走索引扫描，是本次修复的核心场景之一"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "目标为高并发下的点查与小范围查询，依赖功能索引加速，参数传递方式影响索引替换逻辑"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-trx",
+      "reason": "高选择性更新操作中，WHERE子句若使用CONCAT等表达式匹配功能索引，需正确识别const-for-execution变量"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "排序与范围查询结合，功能索引可避免额外排序，参数化输入需确保索引替换机制正常工作"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "分布式范围查询负载，大量使用参数绑定，功能索引识别错误会导致性能急剧下降"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-ins_only1000-notrx-socket",
+      "reason": "虽然以插入为主，但可能伴随基于表达式的唯一性检查或触发器内查询，受影响于功能索引解析逻辑"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-p_sel10-reconnect-trx-socket",
+      "reason": "连接重用场景下多次执行相同预处理语句，const-for-execution语义保障索引复用一致性"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-p_sel10-reconnect-trx-socket",
+      "reason": "重复执行带参数查询，功能索引替换必须稳定，否则每次执行都可能产生不同执行计划"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "无索引更新但WHERE条件含表达式时，原应使用功能索引却因bug被忽略，修复后性能应提升"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "聚合统计类查询常使用JSON_EXTRACT或CONCAT等表达式，正是功能索引主要应用场景区"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx",
+      "reason": "大结果集返回结合预处理语句，执行计划准确性至关重要，功能索引误判将引发严重性能退化"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-upd_insdel1-notrx-socket",
+      "reason": "复杂DML操作中嵌套查询若引用存储过程参数，此前无法利用功能索引，现已被修复"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-trx",
+      "reason": "标准预处理只读负载，广泛覆盖各种表达式查询模式，直接受益于功能索引正确启用"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-trx-socket",
+      "reason": "典型OLTP只读事务，使用预编译语句和绑定变量，是验证功能索引在动态值下行为的关键场景"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "选择率较高的更新操作，若不能利用功能索引定位行，将退化为全表扫描，性能影响巨大"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-upd_noidx1-notrx-socket",
+      "reason": "尽管是只读测试名，但upd_noidx类可能涉及间接更新或物化视图维护，需检查表达式索引有效性"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-trx-socket",
+      "reason": "中等规模结果集查询，参数化执行频率高，功能索引是否命中直接影响响应时间稳定性"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only1-trx-socket",
+      "reason": "高频插入场景中可能存在基于表达式的约束检查，功能索引可用性影响插入吞吐量"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-notrx",
+      "reason": "聚合查询使用用户变量作为过滤条件，此前因const_item判断失误导致跳过索引替换"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize100-trx",
+      "reason": "固定大小结果集查询，依赖高效索引访问路径，功能索引失效将增加额外IO开销"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-notrx-socket",
+      "reason": "非事务性批量操作，每条语句独立执行，参数被视为const-for-execution，正是本次修复的重点"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize100-notrx-socket",
+      "reason": "短范围扫描结合预处理语句，功能索引可减少回表次数，提升缓存效率"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-upd_noidx1-notrx-socket",
+      "reason": "更新操作中使用非主键条件且含表达式，修复前无法使用功能索引，修复后应显著改善性能"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "分布式数据分布下进行参数化范围查询，功能索引的正确应用对查询延迟有决定性影响"
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-trx",
+      "reason": "该变更涉及CTE和派生表的临时表管理，此测试用例使用预处理语句（ps）和事务（trx），可能触发CTE临时表的多次引用与清理逻辑，影响性能或导致空指针访问问题。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-trx",
+      "reason": "使用预处理语句和事务的只读工作负载，常用于复杂查询场景，若包含CTE结构，则会涉及临时表克隆和释放，受本次修复中tmp_table引用计数逻辑变更影响较大。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-trx",
+      "reason": "读写混合且使用预处理语句和事务，更可能涉及复杂的派生表或CTE执行计划，临时表创建与销毁频繁，free_tmp_table调用增多，受此次修复影响显著。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-trx",
+      "reason": "Pareto分布下高热点访问可能导致子查询重复使用CTE临时表，结合预处理语句易触发多TABLE_LIST共享同一临时表的情况，是本次NULL指针问题的典型场景。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "大结果集（Rsize1000）的预处理语句执行可能生成较大的CTE临时表，在谓词消除后仍被其他子查询引用，正是本次bug描述的核心路径。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx",
+      "reason": "Zipfian分布加剧了某些CTE的高频复用，配合大结果集和预处理语句，增加了临时表克隆和错误释放的风险，直接影响clone_tmp_table的安全性。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx",
+      "reason": "读写混合+预处理语句可能导致执行计划中出现物化CTE，并在更新操作中重新解析，增加临时表生命周期管理复杂度，受remove_table调用时机影响。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-trx",
+      "reason": "Pareto分布下的热点数据访问可能引发多个子查询共用同一个CTE临时表，当某个子查询因常量谓词消除被移除时，会触发free_tmp_table并影响其余引用。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "聚合查询（sum_ranges）常依赖派生表/CTE实现，大结果集无事务模式下临时表管理更为敏感，若发生谓词消除则可能提前释放共享临时表。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "范围扫描+s_ranges类型查询容易引入子查询和CTE优化，zipfian分布导致部分CTE高频使用，其临时表在非事务模式下释放逻辑更易出错。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "Pareto分布+大范围扫描，极有可能构造出多个引用同一CTE的执行计划，若其中一个因优化被删除，则触发原bug中的NULL解引用风险。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "目标范围查询常伴随子查询嵌套，dst_ranges表示特定区间访问，可能激活const predicate elimination机制，从而触发对临时表的不正确释放。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "结合Zipfian热点访问与定向范围查询，增加了CTE临时表的复用概率，同时因谓词简化可能导致部分TABLE_LIST被提前清除，影响后续引用。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "Pareto分布强化了局部性访问，使得某些CTE成为关键中间结果，若因优化移除相关子查询会导致临时表误删，影响其他仍在使用的引用。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "选择率低（p_sel1）意味着高度过滤，可能触发const predicate elimination，进而导致关联的CTE临时表被提前释放，而其他查询仍试图访问它。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-trx-socket",
+      "reason": "低选择率查询更容易被判定为冗余谓词，从而移除整个子查询分支，这正是本次修复所针对的场景：移除子查询时未正确维护CTE临时表引用计数。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-trx",
+      "reason": "Pareto分布+低选择率，使某些子查询极易被优化器视为可消除，若这些子查询使用了CTE临时表，则其释放会影响其他未被消除的引用。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-p_sel1-reconnect-trx",
+      "reason": "低选择率+连接重连，可能造成执行上下文变化，临时表状态未正确保留，结合本次修复的引用计数调整，可能暴露新的资源管理边界问题。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-p_sel1-reconnect-trx",
+      "reason": "Zipfian分布下低选择率查询更可能命中已被缓存或物化的CTE，但reconnect可能导致临时表重建逻辑异常，受Common_table_expr::remove_table调用影响。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-p_sel1-reconnect-trx",
+      "reason": "Pareto+低选择率+重连组合，极大增加了CTE临时表在不同会话间共享与释放的竞争条件，是验证本次引用计数修复是否彻底的关键场景。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only1-trx",
+      "reason": "虽然以插入为主，但预处理语句中若包含带CTE的检查逻辑（如EXISTS），也可能触发临时表创建与释放，特别是在批量插入前做唯一性校验时。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-ins_only1-trx",
+      "reason": "Zipfian分布下的插入可能涉及基于热点值的约束检查，若使用CTE实现复杂判断逻辑，则其临时表管理将受到本次free_tmp_table修改的影响。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-ins_only1-trx",
+      "reason": "Pareto分布插入同样可能触发基于CTE的前置校验查询，这些临时表在事务提交或回滚时需正确释放，本次变更确保了引用计数一致性。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "有序范围扫描常用于分页或窗口查询，这类场景天然适合使用CTE（如ROW_NUMBER模拟），因此临时表使用频繁，受修复代码路径直接影响。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "Zipfian分布下的有序范围查询可能产生倾斜的CTE物化结果，若部分子查询被优化掉，则剩余引用可能遭遇临时表已释放的问题。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "Pareto分布+有序范围，典型的数据分析类负载，高度依赖CTE实现递归或排名功能，是本次bug最可能发生的实际应用场景之一。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-upd_noidx1-trx",
+      "reason": "无索引更新可能导致全表扫描结合子查询进行匹配，此类查询常被优化为使用CTE物化中间结果，其生命周期管理受本次修复影响。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-upd_noidx1-trx",
+      "reason": "Zipfian分布下无索引更新可能集中在少数行，优化器可能尝试使用CTE缓存候选集，若因谓词消除导致临时表提前释放，则更新失败。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-upd_noidx1-trx",
+      "reason": "Pareto分布+无索引更新，易形成热点竞争，若底层使用CTE临时表保存待更新记录，则其释放时机必须精确控制，否则引发NULL指针异常。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-Prepare_10M_8tab-InnoDB",
+      "reason": "Prepare阶段涉及大量查询解析与执行计划生成，若包含CTE语句，则会频繁调用setup_materialized_derived_tmp_table和free_tmp_table，直接受本次变更影响。"
+    }
+  ]
+}

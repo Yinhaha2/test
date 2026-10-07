@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "该测试使用prepared statement和用户变量风格的非恒定输入，与变更中修复的存储函数内参数（const-for-execution）场景高度相似，最可能影响功能索引的使用决策。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "使用zipfian分布和prepared statement，涉及动态参数绑定，与修复的功能索引在非恒定值下失效的问题直接相关，可能导致执行计划退化。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "pareto分布结合prepared statement，模拟真实负载中不均匀参数输入，可能暴露GC替换逻辑对const-for-execution处理不当的问题。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-upd_noidx1-trx",
+      "reason": "更新操作中使用prepared statement传递选择条件，若涉及生成列或函数索引，其优化路径可能受此变更影响而无法有效利用索引。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-trx",
+      "reason": "zipfian分布下小比例更新，依赖精确谓词匹配，若函数索引因参数非常量而未被选用，将导致全表扫描性能退化。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "聚合查询结合prepared statement，若WHERE条件涉及表达式与变量比较，原应使用功能索引的场景可能退化为临时表分组。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "大范围聚合读取，依赖高效索引访问，若因参数类型判断错误导致索引失效，性能下降显著。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "pareto分布下热点数据读取，若功能索引未能正确识别可替换表达式，将增加不必要的IO开销。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "排序读取大量数据，若无法使用索引有序性，需额外filesort，受GC替换逻辑变更影响风险高。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "zipfian排序读取，常见于报表类查询，若函数索引因参数非const而未启用，将严重影响响应时间。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "pareto排序读取，类似OLAP场景，对执行计划稳定性要求高，易受优化器表达式替换策略变化影响。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "范围扫描结合prepared statement，若边界值为变量且涉及生成列表达式，可能无法命中功能索引。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "zipfian范围扫描，典型Web应用查询模式，若索引选择逻辑异常，会导致延迟突增。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "pareto范围扫描，热点集中，若本可使用索引却退化为全表过滤，性能影响巨大。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only1-trx",
+      "reason": "插入虽不直接受影响，但后续查询若通过存储过程调用并传参，则可能触发原bug场景，间接影响整体负载表现。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-ins_only1-trx",
+      "reason": "同上，高倾斜插入后伴随的查询更可能暴露索引选择问题。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-ins_only1-trx",
+      "reason": "pareto插入模式下，后续基于生成列的查询若在存储函数中执行，可能受此修复影响执行计划。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "大结果集读取事务中使用prepared statement，若参数传递方式影响const-for-execution判断，可能改变访问路径。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx",
+      "reason": "zipfian大结果集读取，常见于分页查询，若无法使用功能索引进行ref查找，将降级为全索引扫描。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize1000-trx",
+      "reason": "pareto大结果集读取，对性能敏感，执行计划微小变动都可能导致吞吐下降。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx",
+      "reason": "通用读写混合负载，包含多种DML语句，其中SELECT若嵌套于存储逻辑中，可能受此优化器变更影响。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-trx",
+      "reason": "zipfian读写混合，更贴近实际业务，存储过程中传参查询功能索引字段的行为正是本修复的目标场景。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-trx",
+      "reason": "pareto读写混合，热点更新频繁，若相关查询不能有效利用功能索引，锁竞争和响应时间都会恶化。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-notrx",
+      "reason": "非事务只读查询，高频执行，若因参数处理变更导致索引失效，将显著增加CPU和IO负载。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-notrx",
+      "reason": "zipfian非事务只读，缓存友好型负载，执行计划稳定性至关重要，任何索引选择波动都会反映在延迟上。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-notrx",
+      "reason": "pareto非事务只读，热点明显，若功能索引未被使用，少数热点查询可能拖累整体性能。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-trx",
+      "reason": "小比例更新结合prepared statement，更新条件若涉及表达式与变量比较，可能因索引未命中导致效率低下。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx",
+      "reason": "zipfian小比例更新，典型点更新场景，若无法使用ref访问而转为range或index scan，性能会下降。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-trx",
+      "reason": "pareto小比例更新，更新热点集中，对索引效率极度依赖，是验证功能索引修复效果的关键场景。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-p_sel1-reconnect-trx",
+      "reason": "带重连的小比例查询，模拟短连接应用，每次执行都需重新评估执行计划，对const-for-execution语义变化最为敏感。"
+    }
+  ]
+}

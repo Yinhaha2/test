@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "该变更涉及CTE（公用表表达式）和物化临时表的管理，特别是在谓词消除后对临时表引用的正确清理。此测试用例使用了ps（预编译语句）和复杂查询模式（sum_ranges），很可能触发CTE与派生表的物化过程，因此最可能受到临时表生命周期管理修复的影响，存在性能退化或行为变化的风险。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "该测试用例涉及预编译语句和事务处理，且操作数据频繁。由于代码修改影响的是临时表在多个引用间的共享与释放逻辑，若在事务回滚或语句重执行过程中涉及CTE物化表的多次创建/销毁，则可能暴露新的资源管理路径，导致性能波动。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布结合s_ranges范围查询可能生成复杂的执行计划，容易引入子查询或派生表物化。该场景依赖TABLE_LIST与临时表之间的引用计数机制，而本次修复正是调整了free_tmp_table时对CTE引用的清除逻辑，因此该测试用例有较高风险受到影响。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-ins_only1000-notrx-socket",
+      "reason": "虽然以写入为主，但其使用预编译语句和高并发插入场景下，若存在包含CTE的触发器或视图逻辑（间接调用派生表），则可能触发临时表克隆与释放流程。修改后的remove_table逻辑会影响引用计数，可能带来意外的表重建开销。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "有序范围查询配合预编译语句常用于分析型负载，易出现派生表或CTE物化操作。该测试用例运行大量相似查询，若底层临时表未被正确复用或因引用计数错误导致重复创建，将直接受到free_tmp_table中新增逻辑的影响，可能导致性能下降。"
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx-socket",
+      "reason": "该变更涉及功能索引在存储函数中的使用，而此测试用例使用预处理语句（ps）和参数化查询，最可能触发功能索引匹配逻辑的退化。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "zipfian分布结合预处理语句和范围查询，模拟了非均匀数据访问模式，容易暴露功能索引未被正确选择的问题。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布与有序范围查询结合预处理语句，高度依赖索引效率，功能索引失效将显著影响性能。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布下有序范围查询依赖索引优化，预处理语句中表达式索引若无法命中会导致全表扫描风险。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize100-trx-socket",
+      "reason": "高并发trx+socket环境下使用ps，对执行计划稳定性要求高，功能索引失效可能导致执行计划波动。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "聚合查询(sum)结合pareto分布和大结果集，若无法利用功能索引进行快速定位，性能退化严重。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "sum聚合操作在大量数据上执行时，若缺少功能索引支持，会导致全表或全索引扫描，性能急剧下降。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "随机分布范围查询依赖索引裁剪能力，功能索引失效会增加I/O开销，影响响应时间。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "pareto分布下随机范围查询本应高效利用热点数据索引，功能索引不生效将破坏这一优化。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "均匀分布随机范围查询需要稳定索引访问路径，功能索引退化可能导致执行计划不稳定。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize100-notrx-socket",
+      "reason": "小结果集但高频次的范围查询，若每次都无法命中功能索引，累积延迟显著上升。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize100-notrx-socket",
+      "reason": "pareto分布的小范围查询预期命中率高，功能索引失效将直接导致回退到低效扫描方式。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize100-notrx-socket",
+      "reason": "均匀分布小范围查询仍需索引支持以避免不必要的扫描，功能索引缺失影响查询效率。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize100-notrx-socket",
+      "reason": "固定结果大小查询依赖优化器准确选择索引，功能索引不可用时可能选择次优执行计划。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize100-trx-socket",
+      "reason": "事务环境下的固定结果集查询，对执行计划一致性要求更高，功能索引失效影响更大。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-trx-socket",
+      "reason": "uniform分布+固定结果集+事务，综合负载场景复杂，功能索引退化影响整体吞吐。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-notrx-socket",
+      "reason": "聚合查询无事务但使用socket连接，高并发下若功能索引未启用，CPU和I/O压力剧增。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize100-notrx-socket",
+      "reason": "pareto分布聚合查询期望利用索引下推，功能索引失效导致必须读取更多行进行过滤。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "uniform分布sum查询若不能使用功能索引，将退化为全表扫描类操作，性能大幅下降。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-upd_noidx1-notrx-socket",
+      "reason": "虽然名为upd_noidx，但其查询部分仍可能涉及功能索引，若查询变慢则整体性能受影响。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-upd_noidx1-notrx-socket",
+      "reason": "pareto分布下读操作占比高，功能索引失效直接影响读路径性能，拖累整体表现。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-upd_noidx1-notrx-socket",
+      "reason": "uniform分布读写混合负载中，读操作若无法利用功能索引，响应时间延长。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-p_sel10-reconnect-trx-socket",
+      "reason": "频繁重连+事务+ps，执行计划缓存可能受影响，功能索引选择逻辑变化更易暴露问题。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-p_sel1-reconnect-notrx-socket",
+      "reason": "低选择率查询依赖精确索引访问，功能索引失效将导致大量无效数据读取。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-p_sel10-reconnect-trx-socket",
+      "reason": "参数化选择率查询在重连场景下，优化器行为变化更敏感，功能索引退化影响明显。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-trx-socket",
+      "reason": "基础OLTP只读负载，广泛使用ps和trx，是检测功能索引是否正常工作的基准场景。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-trx-socket",
+      "reason": "pareto分布下热点数据访问依赖索引效率，功能索引失效将削弱热点加速效果。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-trx-socket",
+      "reason": "标准事务型只读负载，覆盖大多数查询优化路径，功能索引问题在此类场景中最易体现。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "非事务预处理语句负载，连接复用高，执行计划复用频繁，功能索引退化影响持久化。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-notrx-socket",
+      "reason": "最基础的只读预处理语句场景，用于验证核心查询路径中功能索引是否被正确识别和使用。"
+    }
+  ]
+}

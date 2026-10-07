@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx",
+      "reason": "该变更将范围优化器从返回TABLE_READ_PLAN改为返回AccessPath，直接影响了索引范围扫描的执行路径。此测试用例涉及大量点查询（ps）和范围扫描操作，在事务模式下执行，对查询计划生成和访问路径性能高度敏感，因此最可能受到影响。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "该测试用例为读写混合负载，使用prepared statement进行点选择查询。由于代码变更涉及查询执行计划中访问路径的创建和转换（如create_table_access_path函数修改），且包含索引扫描操作，其执行性能可能因AccessPath封装变化而产生退化。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "均匀分布的只读工作负载，结合prepared statement和大结果集返回，严重依赖高效的索引范围扫描机制。由于变更修改了range_optimizer.cc中的test_quick_select等核心函数以支持AccessPath，该测试用例的查询执行计划生成和扫描效率可能受到影响。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "帕累托分布下的有序范围查询测试，关注范围扫描与排序性能。变更影响了opt_explain.cc中explain_key_and_len_quick等用于解释执行计划的函数，可能导致EXPLAIN输出或内部访问路径评估逻辑变化，进而影响此类复杂扫描场景的性能表现。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx",
+      "reason": "读写混合、帕累托分布、点选择查询且在事务中执行。该场景下查询优化器需频繁生成基于索引的访问路径。由于变更重构了QEP_TAB::access_path等相关方法，涉及访问路径的获取与初始化，可能影响DML语句的执行计划选择与性能。"
+    }
+  ]
+}

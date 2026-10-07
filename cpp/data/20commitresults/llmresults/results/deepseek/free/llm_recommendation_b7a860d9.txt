@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "该测试用例涉及范围扫描和事务处理，代码变更移除了QS_TYPE_*枚举并改用AccessPath类型，可能影响范围扫描优化器的性能，导致范围查询性能退化。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "该用例包含有序范围扫描操作，变更影响了explain_extra_common函数中范围扫描类型的处理，可能对排序范围查询的性能产生负面影响。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-trx-socket",
+      "reason": "该测试用例结合了读写操作和部分选择查询，变更涉及JOIN优化器和范围扫描路径，可能影响查询计划生成效率，导致性能下降。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "该用例使用Pareto分布和范围扫描，代码变更移除了get_range_scan_type函数，可能影响范围扫描类型的识别和优化，增加查询延迟。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-trx-socket",
+      "reason": "该测试用例涉及均匀分布和低选择率查询，变更影响了sql_optimizer.cc中的优化函数，可能对简单查询的优化路径产生性能退化风险。"
+    }
+  ]
+}

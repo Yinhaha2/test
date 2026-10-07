@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-Prepare_10M_8tab-InnoDB",
+      "reason": "代码变更修复了预编译语句在第二次执行时可能失败的问题，此测试用例专门针对预编译语句，可能直接受到Item_cache对象生命周期管理变更的影响。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-Prepare_10Mx8tab-InnoDB",
+      "reason": "与预编译语句相关，变更涉及预编译语句中Item_cache对象的创建和销毁逻辑，可能影响其性能或稳定性。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-p_sel10-reconnect-trx",
+      "reason": "包含预编译语句（ps）和重连（reconnect）操作，变更可能影响预编译语句在多次执行中的比较器设置，导致性能退化。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-p_sel10-reconnect-trx-socket",
+      "reason": "涉及预编译语句和重连，变更调整了比较器设置时机，可能影响包含GROUP BY WITH ROLLUP或窗口函数的查询性能。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-p_sel10-reconnect-trx-socket",
+      "reason": "预编译语句与重连组合，变更可能影响ROLLUP解析后的比较器刷新，增加执行开销。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-trx-socket",
+      "reason": "使用预编译语句和事务，变更涉及比较器函数的设置优化，可能影响包含复杂比较操作的查询性能。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-p_sel10-reconnect-trx-socket",
+      "reason": "预编译语句和重连场景，变更可能引入额外的解析步骤，影响包含ROLLUP的查询执行效率。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx-socket",
+      "reason": "预编译语句在事务中执行，变更调整了Item_cache管理，可能影响数据类型转换和比较操作的性能。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-p_sel1-reconnect-trx-socket",
+      "reason": "预编译语句与重连，变更可能使某些查询从错误变为警告，影响包含非法排序混合的测试场景性能。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-p_sel1-reconnect-trx-socket",
+      "reason": "涉及预编译语句和重连，变更修复了SEGMENTATION FAULT，但可能改变错误处理路径，影响性能。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-trx-socket",
+      "reason": "预编译语句在事务中，变更可能影响包含GROUP BY WITH ROLLUP的查询，增加解析阶段的开销。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-p_sel1-reconnect-trx-socket",
+      "reason": "预编译语句和重连，变更涉及比较器设置逻辑，可能影响窗口函数或ROLLUP查询的执行时间。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "预编译语句在事务中，变更可能优化比较器创建，但若查询包含常量转换，可能引入轻微性能波动。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-p_sel10-reconnect-trx",
+      "reason": "预编译语句与重连，变更调整了set_cmp_func调用时机，可能影响包含复杂比较的查询性能。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-trx-socket",
+      "reason": "预编译语句在事务中，变更可能减少不必要的Item_cache创建，但若测试用例依赖旧行为，可能产生性能差异。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-p_sel10-reconnect-trx",
+      "reason": "预编译语句和重连，变更涉及ROLLUP解析后的比较器刷新，可能增加包含分组操作的查询延迟。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-trx-socket",
+      "reason": "预编译语句在事务中，变更可能影响数据类型比较的缓存机制，导致某些查询执行时间变化。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-p_sel10-reconnect-notrx-socket",
+      "reason": "预编译语句与重连但无事务，变更可能影响非事务环境下的预编译语句执行，特别是包含ROLLUP的查询。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-trx",
+      "reason": "预编译语句在事务中，变更优化了比较器设置，但若测试用例涉及多次语句执行，可能暴露性能退化。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-p_sel1-reconnect-notrx-socket",
+      "reason": "预编译语句和重连无事务，变更可能改变错误处理为警告，影响包含非法时间值查询的性能。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx",
+      "reason": "预编译语句在事务中，变更涉及Item_cache对象管理，可能影响包含常量转换的比较操作效率。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-p_sel1-reconnect-notrx-socket",
+      "reason": "预编译语句与重连无事务，变更可能引入额外的解析步骤，增加包含ROLLUP查询的开销。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-notrx-socket",
+      "reason": "预编译语句无事务，变更可能影响非事务环境下的比较器设置，导致性能轻微下降。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-p_sel1-reconnect-notrx-socket",
+      "reason": "预编译语句和重连无事务，变更可能优化比较器逻辑，但若测试用例依赖旧错误路径，性能可能受影响。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx",
+      "reason": "预编译语句在事务中，变更调整了set_cmp_func调用，可能影响包含窗口函数的查询执行性能。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-p_sel10-reconnect-notrx-socket",
+      "reason": "预编译语句与重连无事务，变更可能使某些查询从错误变为警告，影响测试用例的预期性能。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-trx",
+      "reason": "预编译语句在事务中，变更涉及比较器缓存机制，可能增加包含复杂数据类型查询的解析时间。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-p_sel10-reconnect-notrx-socket",
+      "reason": "预编译语句和重连无事务，变更可能影响ROLLUP解析后的比较器刷新，导致性能波动。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-trx",
+      "reason": "预编译语句在事务中，变更可能减少Item_cache对象创建，但若测试用例涉及多次执行，可能引入性能不稳定。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-p_sel10-reconnect-notrx",
+      "reason": "预编译语句与重连无事务，变更可能优化比较器设置，但若查询包含GROUP BY WITH ROLLUP，性能可能轻微退化。"
+    }
+  ]
+}

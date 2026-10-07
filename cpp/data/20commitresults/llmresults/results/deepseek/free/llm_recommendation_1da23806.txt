@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "该测试用例涉及范围扫描查询，代码变更将INDEX_RANGE_SCAN重命名为TRP_WRAPPER，可能影响范围扫描的执行路径和性能，导致查询性能退化。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "测试用例包含有序范围扫描操作，变更影响范围优化器和访问路径处理，可能引入额外开销或改变扫描行为，增加性能风险。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "读写混合负载测试，变更涉及索引范围扫描的访问路径重构，可能影响查询优化和索引使用效率，导致性能波动。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "测试用例使用Pareto分布和范围查询，代码变更在范围优化器模块中，可能影响范围扫描的初始化和执行，增加性能不确定性。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-trx",
+      "reason": "均匀分布下的部分选择查询，变更影响访问路径创建和迭代器生成，可能改变查询计划选择，导致性能退化。"
+    }
+  ]
+}

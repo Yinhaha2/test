@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "该测试用例涉及范围扫描和索引合并操作，代码变更将TRP_ROR_INTERSECT转换为原生AccessPath，可能影响索引合并查询的性能，特别是在高并发读取场景下。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "测试用例包含有序范围查询和索引合并，变更使子迭代器在EXPLAIN中可见并单独计时，可能影响ROR_INTERSECT查询计划的生成和执行效率。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "涉及复杂范围扫描和索引合并，代码变更优化了ROR_INTERSECT的访问路径，可能在高选择性的范围查询中引入性能波动。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "读写混合负载，变更可能影响索引合并的查询优化器决策，在更新操作频繁时加剧性能退化风险。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "测试用例使用分布式范围查询，代码变更涉及范围优化器模块，可能改变ROR_INTERSECT的执行计划，影响查询响应时间。"
+    }
+  ]
+}

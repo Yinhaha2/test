@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "涉及范围扫描优化，变更移除了QS_TYPE_*枚举，直接使用AccessPath类型，可能影响范围扫描性能"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "测试有序范围查询，变更影响explain_extra_common函数，可能改变范围扫描类型处理逻辑"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize10-notrx",
+      "reason": "涉及不同分布的范围扫描，变更优化了范围扫描路径处理，可能影响索引合并性能"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "读写混合负载，变更影响JOIN优化和范围扫描，可能导致查询计划变化"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "测试聚合范围查询，变更影响test_if_skip_sort_order函数，可能改变排序优化逻辑"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx",
+      "reason": "高选择性的更新操作，变更影响JOIN::optimize_distinct_group_order，可能影响分组和排序性能"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "Zipfian分布的范围扫描，变更移除了get_range_scan_type函数，直接使用AccessPath类型，可能影响扫描效率"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-upd_noidx1-notrx",
+      "reason": "无索引更新测试，变更影响优化器路径选择，可能间接影响更新操作的性能"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-upd_noidx1-trx",
+      "reason": "事务中的范围查询和更新，变更涉及多个优化器函数，可能引起性能波动"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "低选择性事务操作，变更影响JOIN::test_skip_sort，可能改变排序跳过逻辑"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "大范围扫描测试，变更优化了范围扫描类型处理，可能影响大数据量查询性能"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-ins_only1000-notrx-socket",
+      "reason": "批量插入操作，变更可能影响查询计划生成，间接影响插入性能"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize100-trx-socket",
+      "reason": "事务中的范围扫描，变更影响explain_qep_tab函数，可能改变执行计划解释和性能"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "高选择性更新，变更影响优化器路径计算，可能导致更新操作变慢"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize100-notrx-socket",
+      "reason": "Pareto分布的有序范围查询，变更影响范围扫描类型处理，可能优化或退化性能"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-upd_insdel1-notrx-socket",
+      "reason": "混合更新、插入、删除操作，变更影响JOIN优化，可能引起事务处理性能变化"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-notrx-socket",
+      "reason": "大范围扫描，变更移除了过时的枚举，直接使用AccessPath，可能提高或降低扫描效率"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-trx-socket",
+      "reason": "Pareto分布的事务操作，变更影响多个优化器函数，可能导致查询计划不稳定"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "聚合范围查询，变更影响排序和分组优化，可能改变聚合性能"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only100-trx-socket",
+      "reason": "插入操作测试，变更可能间接影响索引维护和查询计划，导致性能波动"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "Pareto分布的范围扫描，变更优化了范围扫描路径，可能影响索引合并效率"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx",
+      "reason": "高选择性更新，变更影响JOIN::optimize_distinct_group_order，可能优化或退化更新性能"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-upd_noidx1-notrx-socket",
+      "reason": "无索引更新查询，变更可能改变优化器行为，影响查询执行效率"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "低选择性更新，变更影响test_if_skip_sort_order，可能改变排序优化逻辑"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "Zipfian分布的范围扫描，变更直接使用AccessPath类型，可能提高扫描性能"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "均匀分布的事务操作，变更影响JOIN优化，可能导致性能退化"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize100-trx-socket",
+      "reason": "Pareto分布的范围扫描事务，变更影响范围扫描类型处理，可能优化查询计划"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel20-upd_noidx1-trx-socket",
+      "reason": "高选择性更新，变更影响优化器路径选择，可能引起性能波动"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize100-notrx-socket",
+      "reason": "范围扫描测试，变更移除了QS_TYPE_*枚举，可能简化逻辑但影响性能"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-upd_insdel1-trx-socket",
+      "reason": "混合操作事务，变更影响多个优化器函数，可能导致整体性能变化"
+    }
+  ]
+}

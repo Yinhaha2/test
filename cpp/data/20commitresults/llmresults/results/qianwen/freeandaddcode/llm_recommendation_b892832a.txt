@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "代码变更涉及TRP_GROUP_MIN_MAX转换为AccessPath，影响覆盖索引跳扫(grouping)的执行计划。该测试用例在结果中明确显示了'Covering index skip scan for grouping'的访问方式，直接受此优化路径变更影响，可能产生性能退化或执行计划改变。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "变更涉及group_min_max和skip scan相关代码，而该测试用例使用pareto分布和dst_ranges查询模式，很可能触发分组最小最大值优化。代码重构可能导致此类查询的访问路径性能发生变化。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "变更影响分组聚合查询的执行计划生成，特别是MIN/MAX函数的处理。该测试用例包含sum_ranges操作，属于聚合查询场景，且使用ps预编译语句，与变更涉及的查询优化器逻辑密切相关，可能受到影响。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize100-trx",
+      "reason": "该测试用例使用zipfian分布和Rsize范围查询，在事务环境下执行。由于代码变更重构了访问路径(AccessPath)的创建逻辑，特别是CreateIteratorFromAccessPath函数，可能影响范围扫描与分组操作的性能表现。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "虽然主要是读操作受影响，但写密集型工作负载中的查询执行路径也可能受到访问路径重构的影响。该测试用例涉及更新操作且使用预编译语句，其执行计划生成可能依赖于被修改的查询优化器组件。"
+    }
+  ]
+}

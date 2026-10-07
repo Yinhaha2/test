@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "该测试用例涉及复杂查询和临时表操作，代码变更修复了CTE临时表引用计数问题，可能影响查询优化器对临时表的管理，导致性能退化。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "该测试用例使用CTE和临时表进行读写操作，代码变更涉及free_tmp_table函数，可能影响临时表的创建和销毁性能。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例包含排序和范围查询，可能使用CTE临时表，代码变更修复了临时表引用问题，可能影响查询执行计划。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-trx",
+      "reason": "该测试用例涉及事务和部分选择操作，可能使用临时表，代码变更可能影响临时表在事务中的管理效率。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "该测试用例使用CTE进行范围查询，代码变更修复了CTE临时表引用计数，可能影响查询性能和内存使用。"
+    }
+  ]
+}

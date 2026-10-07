@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "该测试用例涉及范围扫描优化器（range optimizer）的使用，代码变更将TABLE_READ_PLAN替换为AccessPath，可能影响范围查询的性能，尤其是在高并发事务场景下。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "变更涉及查询执行器和优化器中的AccessPath创建，该测试用例包含读写操作和范围查询，可能因AccessPath初始化或路径选择逻辑变化导致性能退化。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "代码变更影响范围扫描和排序操作，该测试用例结合了范围查询和排序，AccessPath的引入可能改变执行计划，增加排序开销。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx",
+      "reason": "变更涉及删除和更新操作中的范围优化器，该测试用例包含事务性更新操作，可能因AccessPath包装TRP的额外层导致轻微性能下降。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "该测试用例使用范围扫描进行数据统计，代码变更中explain相关函数的修改可能影响查询计划解释，间接优化器行为，增加解析开销。"
+    }
+  ]
+}

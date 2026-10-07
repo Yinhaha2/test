@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "该测试涉及预处理语句和CTE可能使用的临时表操作，变更修复了CTE临时表引用计数问题，可能影响性能。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx-socket",
+      "reason": "只读工作负载中使用预处理语句和大结果集，涉及派生表/CTE的物化，与临时表生命周期管理直接相关。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-trx-socket",
+      "reason": "更新操作结合预处理语句和事务，可能触发CTE临时表的多次引用和释放，受引用计数修复影响较大。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "聚合查询可能生成派生表或CTE，大结果集扫描依赖临时表正确管理，修复前可能存在资源竞争。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "选择性更新且无索引，易产生临时表用于子查询物化，引用计数逻辑变更直接影响其性能稳定性。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "范围扫描结合高倾斜数据分布，常伴随派生表执行计划，临时表克隆行为受本次修复直接影响。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-ins_only1000-trx-socket",
+      "reason": "高频插入结合预处理语句，若涉及递归CTE或物化视图，临时表创建/销毁频率高，受引用清理机制影响。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "去重范围查询可能导致物化临时表，修复前存在空指针风险，修复后性能更稳定但开销略增。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "中等选择率更新无索引，优化器倾向于使用临时表进行中间结果存储，引用管理变更影响执行效率。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "有序范围查询常需排序临时表，若来自CTE则受clone_tmp_table逻辑变更影响，性能可能波动。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-upd_insdel1-trx-socket",
+      "reason": "混合更新插入删除操作，涉及复杂执行计划中的临时表复用，引用计数修正可能改变资源释放时机。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize1000-trx-socket",
+      "reason": "大结果集只读查询在事务中执行，可能缓存CTE临时表实例，修复后的引用清除逻辑影响重用效率。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel10-upd_noidx1-trx-socket",
+      "reason": "固定选择率更新，优化器可能生成物化子查询，临时表生命周期由引用计数控制，直接受本次修改影响。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "聚合+范围扫描易触发临时表物化，特别是当作为CTE被多次引用时，其克隆机制受fix直接影响。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-ins_only1-trx-socket",
+      "reason": "单行插入但使用预处理语句，若嵌套在CTE上下文中，临时表初始化和释放路径被本次变更所调整。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx-socket",
+      "reason": "大结果集返回在事务内，可能复用CTE临时表，引用计数管理改进后避免非法访问，但增加检查开销。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-trx-socket",
+      "reason": "中等选择率点查更新，可能关联物化派生表，临时表引用释放逻辑变更影响并发执行性能。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-upd_noidx1-trx-socket",
+      "reason": "虽为只读测试名但含upd字段，可能是误标；假设为读操作，则涉及无索引条件下临时表扫描，受CTE修复影响。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx-socket",
+      "reason": "通用预处理更新场景，频繁执行可能导致CTE临时表反复创建与销毁，引用计数修复提升稳定性。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize100-trx-socket",
+      "reason": "中等大小结果集返回，若基于CTE实现，其临时表克隆和共享行为依赖正确的引用计数维护。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-notrx-socket",
+      "reason": "非事务下批量更新，可能产生大量中间临时表，free_tmp_table中对CTE引用的清理逻辑直接影响性能。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-upd_noidx1-trx-socket",
+      "reason": "名称矛盾（RO却upd），推测实际为读操作但涉及复杂表达式计算，需临时表物化，受引用管理影响。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-ins_only1000-notrx-socket",
+      "reason": "高并发插入测试，若包含CTE结构则临时表分配频繁，修复防止了NULL解引用但也增加了同步开销。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "有序范围扫描大结果集，常需内部临时表排序，若来源于CTE则其生命周期受Common_table_expr::remove_table影响。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-trx-socket",
+      "reason": "低选择率更新配合预处理语句，执行计划可能包含物化子查询，临时表引用释放路径已被修改。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "小范围扫描但大数据量输出，易使用临时表缓冲结果，CTE相关临时表管理变更对此类查询有潜在影响。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-upd_noidx1-trx",
+      "reason": "低选择率无索引更新，典型触发物化优化策略，临时表引用计数机制修复会影响执行计划稳定性。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "聚合范围查询无需事务，但可能使用CTE临时表，其克隆和释放过程因本次补丁而更加安全但稍慢。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel10-upd_noidx1-trx",
+      "reason": "中等选择率更新无索引，常见于需要临时表辅助的执行计划，引用管理修复确保正确性但可能引入轻微开销。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "去重范围查询返回大结果集，高度依赖临时表实现DISTINCT或GROUP BY，CTE临时表管理变更间接影响性能。"
+    }
+  ]
+}

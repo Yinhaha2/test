@@ -1,0 +1,15 @@
+curl --location "$HW_QWEN_URL" \
+  --header "X-HW-ID: $HW_APP_ID" \
+  --header "X-HW-APPKEY: $HW_APPKEY" \
+  --header "Content-Type: application/json" \
+  --data '{
+    "model": "Qwen-S-pro",
+    "stream": true,
+    "max_tokens": 1000,
+    "messages": [
+      {
+        "role": "user",
+        "content": "用一句话说明这次 diff 是否可能引入性能回退。"
+      }
+    ]
+  }'

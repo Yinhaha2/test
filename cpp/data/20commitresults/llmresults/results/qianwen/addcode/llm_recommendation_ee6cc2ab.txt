@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例涉及索引跳扫（index skip scan）和范围查询，而代码变更正是将TRP_SKIP_INDEX_SCAN转换为原生AccessPath，直接影响其执行路径生成和性能表现。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下使用s_ranges1的只读负载，高度依赖索引跳扫优化器决策，本次变更重构了skip scan的访问路径实现，可能影响其选择性和成本估算。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布下的s_ranges1查询常触发多值等值前缀+范围后缀的组合条件，这正是skip scan的核心应用场景，变更会影响其迭代器创建和执行效率。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "sum_ranges1类型聚合查询在zipfian分布下容易触发复合索引上的skip scan，且变更增强了EXPLAIN FORMAT=tree输出，对此类复杂计划影响显著。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布与sum_ranges1结合可能导致非均匀访问模式，skip scan路径重构可能改变其实际扫描行数和性能表现。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx-socket",
+      "reason": "uniform分布下sum_ranges1仍可能利用skip scan进行高效扫描，变更对range_optimizer中skip_scan_plan.cc的修改会直接影响此路径的成本评估。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "dst_ranges1表示去重范围查询，在高倾斜数据上依赖skip scan避免全索引扫描，AccessPath结构变更会影响其执行计划稳定性。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布加剧了数据倾斜，使得skip scan成为关键优化手段，此次重构可能影响其eq_prefix处理逻辑和性能退化风险。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "即使uniform分布，dst_ranges1也可能受益于skip scan，而代码中ExplainIndexSkipScanAccessPath的新增会影响该路径的可观察性及调试信息输出。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "ord_ranges1涉及有序范围扫描，当存在多值等值前缀时可能启用skip scan，变更涉及get_best_skip_scan函数，直接影响此类查询的路径选择。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下ord_ranges1查询更易出现局部热点，skip scan路径优化对其性能至关重要，本次重构可能引入新的边界判断或开销。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "uniform分布下此类查询也依赖优化器正确选择skip scan路径，而CreateIteratorFromAccessPath中新增INDEX_SKIP_SCAN分支可能影响其初始化性能。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx-socket",
+      "reason": "大结果集返回场景下，skip scan的效率直接影响响应时间，且变更启用了更详细的EXPLAIN tree输出，可能暴露此前未发现的性能瓶颈。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize1000-trx-socket",
+      "reason": "pareto分布导致访问不均，skip scan用于跳过大量无用键值，其内部实现从TRP到AccessPath的转换可能带来额外指针解引用开销。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx-socket",
+      "reason": "虽然uniform分布较均衡，但大Rsize仍需高效扫描机制，skip scan作为候选路径之一，其重构后的性能表现需要重点验证。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-trx-socket",
+      "reason": "p_sel1表示低选择性更新，可能涉及二级索引维护，若查询端使用skip scan则需确保读写路径一致性，变更可能影响统计信息收集。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel1-trx",
+      "reason": "pareto分布下低选择性更新可能频繁触发索引跳扫以定位目标行，AccessPath化后的内存管理和生命周期控制可能影响并发性能。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-p_sel1-trx-socket",
+      "reason": "uniform分布下p_sel1操作虽少但仍有发生，skip scan路径变更可能导致其执行计划波动，特别是在hint强制使用SKIP_SCAN时。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-p_sel1-reconnect-trx-socket",
+      "reason": "短连接场景下每次查询都需重新生成执行计划，skip scan路径的构造成本增加可能被放大，影响平均响应时间。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-p_sel1-reconnect-trx",
+      "reason": "pareto分布+短连接双重压力下，skip scan路径的初始化开销变得敏感，新旧实现间微小差异可能累积成明显性能退化。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-p_sel1-reconnect-trx-socket",
+      "reason": "uniform分布下p_sel1本应快速完成，但若因AccessPath转换导致计划缓存失效或重建频率上升，则可能引发性能下降。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "纯只读查询最能体现skip scan优化效果，任何关于trace_basic_info_index_skip_scan或dbug_dump的改动都会直接影响其诊断能力和运行效率。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-notrx-socket",
+      "reason": "pareto分布下只读负载高度集中，skip scan是核心优化器特性，其AccessPath化可能改变资源分配策略，进而影响吞吐量。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-notrx-socket",
+      "reason": "uniform分布下此类查询基线稳定，适合作为性能对比基准，skip scan路径变更后可用于检测回归问题。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-trx-socket",
+      "reason": "事务型只读负载中，skip scan可能与其他优化技术交互，如MVCC可见性判断，路径重构可能间接影响整体执行效率。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-trx-socket",
+      "reason": "pareto分布下事务内查询可能重复使用相同skip scan路径，AccessPath对象的复用机制是否高效将直接影响性能。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-trx-socket",
+      "reason": "uniform事务负载提供稳定测试环境，可用于测量skip scan路径变更带来的绝对性能变化，尤其关注CPU使用率和rows_examined指标。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-trx",
+      "reason": "读写混合负载中，skip scan不仅用于查询还可能影响写入前的查找阶段，其性能退化会传导至整体TPS。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-trx",
+      "reason": "pareto分布下读写热点明显，skip scan用于快速定位记录，其效率直接关系到锁持有时间和并发能力。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RW_10M_8tab-uniform-ps-trx",
+      "reason": "uniform读写负载虽分布均匀，但仍依赖优化器正确选择访问路径，skip scan作为潜在选项，其重构后的稳定性需充分验证。"
+    }
+  ]
+}

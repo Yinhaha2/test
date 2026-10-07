@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-notrx-socket",
+      "reason": "该测试涉及存储过程中的查询，且包含聚合操作（sum），与变更中撤销的函数索引在存储函数内使用的问题直接相关，可能影响索引选择和执行性能。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-notrx-socket",
+      "reason": "使用了存储过程和范围求和操作，且数据分布为zipfian，更易触发复杂表达式索引的使用场景，撤销后可能导致无法利用功能索引，性能下降。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "pareto分布下大结果集的sum操作通过存储过程执行，依赖优化器正确识别表达式索引，变更后可能退化为全表扫描。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize1000-notrx",
+      "reason": "大结果集sum查询结合存储过程，若原使用功能索引加速WHERE条件，回滚后将导致索引失效，显著增加响应时间。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize100-notrx",
+      "reason": "中等规模结果集的sum查询，仍依赖表达式索引进行高效过滤，回滚后可能引起执行计划劣化。"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-sum_ranges1-Rsize10-notrx",
+      "reason": "小结果集但高频调用场景，若索引无法命中会导致大量随机I/O，影响吞吐量。"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "zipfian分布下s_range查询通过存储过程执行，常用于模拟热点数据访问，功能索引失效会严重影响性能。"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布+存储过程+s_range组合，高度依赖表达式索引优化，回滚后最可能产生严重性能退化。"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "均匀分布下大规模s_range查询，若原利用功能索引快速定位，回滚后将退化为全索引扫描或全表扫描。"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize100-notrx-socket",
+      "reason": "中等规模s_range查询，仍受功能索引可用性影响，可能导致执行效率下降。"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-s_ranges1-Rsize10-notrx-socket",
+      "reason": "小规模s_range查询虽影响较小，但在高并发下因索引未命中累积延迟明显。"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "distinct范围查询结合zipfian分布，常需借助功能索引减少中间结果集，回滚后可能导致临时表膨胀。"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "pareto分布下distinct范围查询对索引敏感，功能索引不可用将显著增加排序和去重开销。"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx-socket",
+      "reason": "大规模去重查询依赖高效索引访问路径，回滚后可能导致执行计划从ref变为range或index scan。"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "中等规模dst_ranges查询，性能受影响程度中等，但仍可能因索引失效而变慢。"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize10-notrx-socket",
+      "reason": "小规模去重查询，影响相对较低，但仍是潜在风险点之一。"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-trx",
+      "reason": "大结果集查询在事务中执行，若无法使用功能索引，会长时间持有锁并增加事务延迟。"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize1000-trx",
+      "reason": "pareto分布下大结果集事务查询，对索引效率要求极高，回滚后易引发性能瓶颈。"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "均匀分布大结果集事务查询，同样依赖功能索引避免全表扫描，否则事务吞吐下降。"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-trx",
+      "reason": "中等事务结果集查询，仍可能因索引未命中导致性能可测下降。"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize10-trx",
+      "reason": "小事务结果集，影响有限但存在回归风险。"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-Rsize1000-notrx-socket",
+      "reason": "非事务大结果集查询，若原使用功能索引快速检索，回滚后将显著增加响应时间。"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-Rsize1000-notrx-socket",
+      "reason": "pareto分布下大结果集只读查询，高度依赖索引优化，功能索引失效影响严重。"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-notrx-socket",
+      "reason": "标准大结果集查询场景，是验证功能索引是否生效的关键用例。"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize100-notrx-socket",
+      "reason": "中等结果集查询，用于检测索引选择变化带来的性能波动。"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize10-notrx-socket",
+      "reason": "小结果集查询，作为基础对比基准，也可能受到轻微影响。"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "有序范围查询处理大量数据，若原利用功能索引排序，回滚后需额外filesort操作。"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "pareto分布下有序范围查询，对执行计划稳定性要求高，索引失效将导致性能退化。"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "通用有序范围查询场景，用于评估功能索引回滚对ORDER BY优化的影响。"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize100-notrx-socket",
+      "reason": "中等规模有序查询，可能因缺少功能索引支持而导致排序性能下降。"
+    }
+  ]
+}

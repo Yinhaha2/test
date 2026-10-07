@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "该测试用例涉及有序范围查询和索引扫描，代码变更将TRP_SKIP_INDEX_SCAN转换为原生AccessPath，可能影响索引跳过扫描的执行路径和性能，尤其在zipfian分布下索引访问模式变化可能导致性能退化。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "变更影响范围优化器和跳过扫描计划，该测试用例使用pareto分布和有序范围查询，索引跳过扫描的转换可能改变查询执行计划，增加解释输出细节的同时引入性能风险。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "uniform分布下的有序范围查询可能依赖索引扫描优化，代码变更在join_optimizer和range_optimizer中修改了索引跳过扫描的实现，可能影响查询执行效率和资源使用。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx",
+      "reason": "涉及范围扫描和索引访问，变更中的ExplainIndexSkipScanAccessPath和skip_scan_plan函数修改可能影响此类查询的执行计划生成和性能，尤其在非事务性读取场景下。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "测试用例包含范围扫描和pareto分布，代码变更在skip_scan_plan.cc中修改了多个TRP_SKIP_SCAN相关函数，可能改变索引跳过扫描的行为，导致性能不一致或退化。"
+    }
+  ]
+}

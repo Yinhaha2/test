@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-Rsize1000-trx",
+      "reason": "该测试用例涉及范围查询优化器（range optimizer）和索引范围扫描，代码变更将TABLE_READ_PLAN替换为AccessPath，可能影响查询计划和执行性能，尤其是在处理大范围扫描时。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "测试用例包含有序范围查询，变更影响范围优化器的返回类型，可能导致索引扫描路径计算变化，增加性能退化风险。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-notrx-socket",
+      "reason": "读写混合负载测试，变更涉及查询执行器和优化器，AccessPath的引入可能影响JOIN和表访问路径，导致查询性能波动。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-dst_ranges1-Rsize1000-notrx",
+      "reason": "测试用例使用范围扫描和不同分布，代码变更在opt_explain和range_optimizer中，可能影响查询解释和执行路径，增加性能不确定性。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RW_10M_8tab-pareto-ps-p_sel10-trx",
+      "reason": "高选择性查询测试，变更影响查询规划和执行，AccessPath的过渡实现可能引入额外开销，导致响应时间增加。"
+    }
+  ]
+}

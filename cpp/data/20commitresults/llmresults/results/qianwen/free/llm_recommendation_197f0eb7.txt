@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-s_ranges1-Rsize1000-notrx-socket",
+      "reason": "该变更将TRP_RANGE转换为AccessPath，并增强了EXPLAIN FORMAT=tree中范围扫描的显示精度。此测试用例涉及范围扫描（s_ranges1）和索引范围查询，直接受到范围扫描逻辑重构的影响，可能影响执行计划生成和性能表现。"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "变更涉及索引范围扫描的内部表示和解释输出优化，而此测试用例使用有序范围扫描（ord_ranges1），依赖于range optimizer的行为，其执行计划或性能可能因AccessPath结构变化而受到影响。"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-dst_ranges1-Rsize100-notrx-socket",
+      "reason": "该测试用例使用分布式的范围扫描（dst_ranges1），其查询执行路径依赖range scan plan的实现。由于代码变更修改了TRP_RANGE的构造与迭代器创建逻辑，可能导致此类复杂范围扫描的性能发生变化。"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RW_10M_8tab-zipfian-ps-p_sel1-upd_noidx1-trx-socket",
+      "reason": "虽然主要为读操作受影响，但写操作中的范围条件处理也会间接使用range scan路径。此测试涉及选择性更新且无索引更新，其WHERE条件的范围评估可能受range optimizer中AccessPath转换影响，存在退化风险。"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-sum_ranges1-notrx",
+      "reason": "sum_ranges1类型测试涉及聚合下的范围扫描，其执行计划依赖准确的range信息传递。变更后range信息从SEL_ROOT迁移至AccessPath存储，可能影响优化器对扫描成本估算的准确性，进而影响性能。"
+    }
+  ]
+}

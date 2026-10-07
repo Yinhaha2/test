@@ -1,0 +1,154 @@
+{
+  "recommendations": [
+    {
+      "rank": 1,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "变更涉及ORDER BY子句处理优化，该测试用例包含排序操作，可能因clean_up_after_removal上下文传递变更影响性能"
+    },
+    {
+      "rank": 2,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "包含复杂ORDER BY查询，变更修复了子查询清理逻辑，可能影响排序性能"
+    },
+    {
+      "rank": 3,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "涉及排序范围查询，变更优化了find_order_in_list函数，可能影响查询解析性能"
+    },
+    {
+      "rank": 4,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize10-notrx",
+      "reason": "包含ORDER BY和子查询，变更修复了子查询单元清理逻辑，可能引入性能开销"
+    },
+    {
+      "rank": 5,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "变更影响排序项处理，该测试用例的排序操作可能因上下文传递变更产生性能退化"
+    },
+    {
+      "rank": 6,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-notrx-socket",
+      "reason": "涉及ORDER BY子句，变更确保clean_up_after_removal正确传递上下文，可能增加处理时间"
+    },
+    {
+      "rank": 7,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ord_ranges1-Rsize10-notrx-socket",
+      "reason": "排序查询测试，变更简化了Item_sum清理逻辑，可能影响窗口函数性能"
+    },
+    {
+      "rank": 8,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize100-notrx-socket",
+      "reason": "包含ORDER BY操作，变更修复了子查询引用清理，可能引入额外检查开销"
+    },
+    {
+      "rank": 9,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize10-notrx",
+      "reason": "涉及排序和子查询，变更要求非空上下文传递，可能增加函数调用成本"
+    },
+    {
+      "rank": 10,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "ORDER BY查询测试，变更优化了等价项检测，可能影响复杂查询性能"
+    },
+    {
+      "rank": 11,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ord_ranges1-notrx-socket",
+      "reason": "排序操作测试，变更确保子查询不被错误清理，可能增加内存管理开销"
+    },
+    {
+      "rank": 12,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ord_ranges1-Rsize10-notrx-socket",
+      "reason": "包含ORDER BY子句，变更修复了SIG11错误，可能引入性能检查点"
+    },
+    {
+      "rank": 13,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize100-notrx-socket",
+      "reason": "排序和选择操作，变更影响Item_subselect清理逻辑，可能延迟查询执行"
+    },
+    {
+      "rank": 14,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ord_ranges1-notrx",
+      "reason": "ORDER BY测试用例，变更简化窗口函数移除，可能影响聚合查询性能"
+    },
+    {
+      "rank": 15,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ord_ranges1-Rsize100-notrx-socket",
+      "reason": "涉及排序范围，变更要求clean_up_after_removal非空上下文，可能增加验证步骤"
+    },
+    {
+      "rank": 16,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ord_ranges1-Rsize100-notrx-socket",
+      "reason": "排序查询，变更防止子查询过早清理，可能增加资源保留时间"
+    },
+    {
+      "rank": 17,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-notrx",
+      "reason": "包含ORDER BY操作，变更优化find_order_in_list逻辑，可能影响解析速度"
+    },
+    {
+      "rank": 18,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ord_ranges1-Rsize1000-notrx",
+      "reason": "排序测试用例，变更修复引用等价性检查，可能引入额外比较开销"
+    },
+    {
+      "rank": 19,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ord_ranges1-Rsize100-notrx",
+      "reason": "ORDER BY查询，变更确保正确上下文传递，可能增加函数栈深度"
+    },
+    {
+      "rank": 20,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ord_ranges1-notrx-socket",
+      "reason": "涉及排序操作，变更影响子查询清理路径，可能延迟查询完成"
+    },
+    {
+      "rank": 21,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-notrx",
+      "reason": "包含ORDER BY和Zipfian分布，变更可能影响非均匀数据排序性能"
+    },
+    {
+      "rank": 22,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize10-notrx-socket",
+      "reason": "排序和子查询测试，变更修复清理逻辑，可能增加错误处理开销"
+    },
+    {
+      "rank": 23,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "ORDER BY操作，变更优化项替换逻辑，可能影响大规模排序性能"
+    },
+    {
+      "rank": 24,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize1000-notrx",
+      "reason": "复杂排序查询，变更防止子查询误删，可能增加安全检查成本"
+    },
+    {
+      "rank": 25,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize100-notrx-socket",
+      "reason": "涉及ORDER BY，变更要求非空上下文，可能增加参数传递开销"
+    },
+    {
+      "rank": 26,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize10-notrx-socket",
+      "reason": "排序测试用例，变更简化Item_sum清理，可能影响聚合操作性能"
+    },
+    {
+      "rank": 27,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize10-notrx-socket",
+      "reason": "ORDER BY查询，变更修复引用解析，可能增加树遍历时间"
+    },
+    {
+      "rank": 28,
+      "test_case": "sb11-OLTP_RO_10M_8tab-zipfian-ps-ord_ranges1-Rsize1000-notrx-socket",
+      "reason": "包含排序操作，变更优化清理路径，可能引入轻微性能退化"
+    },
+    {
+      "rank": 29,
+      "test_case": "sb11-OLTP_RO_10M_8tab-uniform-ps-ord_ranges1-Rsize100-notrx",
+      "reason": "ORDER BY测试，变更确保子查询保留，可能增加内存使用"
+    },
+    {
+      "rank": 30,
+      "test_case": "sb11-OLTP_RO_10M_8tab-pareto-ps-ord_ranges1-Rsize100-notrx",
+      "reason": "排序查询用例，变更影响项等价性判断，可能增加处理延迟"
+    }
+  ]
+}
